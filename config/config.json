@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/config.2.0.schema.json",
+  "version": "2.0",
+  "bundles": {
+    "it-procurement-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/itProcurement/ItProcurementWebPart.js",
+          "manifest": "./src/webparts/itProcurement/ItProcurementWebPart.manifest.json"
+        }
+      ]
+    }
+  },
+  "externals": {},
+  "localizedResources": {
+    "ItProcurementWebPartStrings": "lib/webparts/itProcurement/loc/{locale}.js"
+  }
+}

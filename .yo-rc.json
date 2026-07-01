@@ -1,0 +1,19 @@
+{
+  "@microsoft/generator-sharepoint": {
+    "useGulp": false,
+    "plusBeta": false,
+    "isCreatingSolution": true,
+    "nodeVersion": "20.20.2",
+    "sdksVersions": {},
+    "version": "1.22.2",
+    "libraryName": "it-procurement",
+    "libraryId": "a30f62e1-1e99-4bb2-adf9-d4ad3a4e47e1",
+    "environment": "spo",
+    "packageManager": "npm",
+    "solutionName": "it-procurement",
+    "solutionShortDescription": "it-procurement description",
+    "skipFeatureDeployment": true,
+    "isDomainIsolated": false,
+    "componentType": "webpart"
+  }
+}
