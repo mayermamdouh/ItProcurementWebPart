@@ -84,7 +84,7 @@ const MainPage = ({
                 flex: 1,
               }}
               name="ApprovelInbox"
-              text="Approvel Inbox"
+              text="Assigned to Me"
               allowDisabledFocus
               onClick={handleChangeActiveButton}
             />

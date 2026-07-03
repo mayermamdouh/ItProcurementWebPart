@@ -241,9 +241,9 @@ const MyRequests = ({
               <DefaultButton
                 className={styles.button}
                 style={{
-                  marginRight: "auto",
-                  marginTop: "15px",
-                  width: "100%",
+                  width: "40%",
+                  margin: "15px auto 0",
+                  display: "block",
                 }}
                 name="Back"
                 text="Back"

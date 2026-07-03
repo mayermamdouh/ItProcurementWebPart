@@ -1,6 +1,11 @@
 import { SPFI } from "@pnp/sp";
 import { MSGraphClientV3 } from "@microsoft/sp-http";
-import { IBusinessUnit, IProcurementRequestsStatus } from "../types/UserTypes";
+import {
+  IApprovalHistory,
+  IBusinessUnit,
+  IProcurementRequestsStatus,
+  IUserRequest,
+} from "../types/UserTypes";
 import { sendApprovalEmail } from "./ManagerRquests";
 
 export const getUsersRequests = async (sp: SPFI, userEmail: string) => {
@@ -43,7 +48,10 @@ export const getUsersRequests = async (sp: SPFI, userEmail: string) => {
   }
 };
 
-export const getSingleRequest = async (sp: SPFI, requestId: number) => {
+export const getSingleRequest = async (
+  sp: SPFI,
+  requestId: number,
+): Promise<IUserRequest> => {
   try {
     const userRequests = await sp.web.lists
       .getByTitle("ProcurementRequests")
@@ -85,7 +93,8 @@ export const getSingleRequest = async (sp: SPFI, requestId: number) => {
 
     return mappedData;
   } catch (e) {
-    console.error("Error in get single request: ", e);
+    console.error("Error in get single request:", e);
+    throw e;
   }
 };
 
@@ -122,7 +131,7 @@ export const getUserRquestItems = async (sp: SPFI, requestId: number) => {
 export const getUserRequestApprovalDetails = async (
   sp: SPFI,
   requestId: number,
-) => {
+): Promise<IApprovalHistory[]> => {
   try {
     const approvalHistory = await sp.web.lists
       .getByTitle("ApprovalHistory")
@@ -153,6 +162,7 @@ export const getUserRequestApprovalDetails = async (
     }));
   } catch (e) {
     console.error("Error in get user approval history: ", e);
+    return [];
   }
 };
 
@@ -439,26 +449,38 @@ export const submitRequest = async (
       ),
     );
 
+    const pendingStatus = saveDraftData.approvalStatuses.find(
+      (item: any) => item.Title === "Pending",
+    ).Id;
+
+    const waitingStatus = saveDraftData.approvalStatuses.find(
+      (item: any) => item.Title === "Waiting",
+    ).Id;
     const approvers = [
       {
         Role: "Direct Manager",
         ApproverId: businessUnits.DirectManager.Id,
+        StatusId: pendingStatus,
       },
       {
         Role: "Second Manager",
         ApproverId: businessUnits.SecondManager.Id,
+        StatusId: waitingStatus,
       },
       {
         Role: "BU Manager",
         ApproverId: businessUnits.BUManager.Id,
+        StatusId: waitingStatus,
       },
       {
         Role: "Procurement Manager",
         ApproverId: businessUnits.ProcurementManager.Id,
+        StatusId: waitingStatus,
       },
       {
         Role: "BU Finance",
         ApproverId: businessUnits.BUFinance.Id,
+        StatusId: waitingStatus,
       },
 
       ...(saveDraftData.totalAmount > 5000
@@ -466,6 +488,7 @@ export const submitRequest = async (
             {
               Role: "Finance Manager",
               ApproverId: businessUnits.FinanceManager.Id,
+              StatusId: waitingStatus,
             },
           ]
         : []),
@@ -484,7 +507,7 @@ export const submitRequest = async (
           StepOrder: approver.StepOrder,
           Role: approver.Role,
           ApproverId: approver.ApproverId,
-          StatusId: saveDraftData.approvelStatusId,
+          StatusId: approver.StatusId,
 
           ActionDate: new Date(),
         }),
@@ -649,26 +672,39 @@ export const submitDraft = async (
       ),
     );
 
+    const pendingStatus = saveDraftData.approvalStatuses.find(
+      (item: any) => item.Title === "Pending",
+    ).Id;
+
+    const waitingStatus = saveDraftData.approvalStatuses.find(
+      (item: any) => item.Title === "Waiting",
+    ).Id;
+
     const approvers = [
       {
         Role: "Direct Manager",
         ApproverId: businessUnits.DirectManager.Id,
+        StatusId: pendingStatus,
       },
       {
         Role: "Second Manager",
         ApproverId: businessUnits.SecondManager.Id,
+        StatusId: waitingStatus,
       },
       {
         Role: "BU Manager",
         ApproverId: businessUnits.BUManager.Id,
+        StatusId: waitingStatus,
       },
       {
         Role: "Procurement Manager",
         ApproverId: businessUnits.ProcurementManager.Id,
+        StatusId: waitingStatus,
       },
       {
         Role: "BU Finance",
         ApproverId: businessUnits.BUFinance.Id,
+        StatusId: waitingStatus,
       },
 
       ...(saveDraftData.totalAmount > 5000
@@ -676,6 +712,7 @@ export const submitDraft = async (
             {
               Role: "Finance Manager",
               ApproverId: businessUnits.FinanceManager.Id,
+              StatusId: waitingStatus,
             },
           ]
         : []),

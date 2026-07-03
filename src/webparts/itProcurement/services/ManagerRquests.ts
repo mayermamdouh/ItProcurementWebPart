@@ -1,5 +1,6 @@
 import { SPFI } from "@pnp/sp";
 import { MSGraphClientV3 } from "@microsoft/sp-http";
+import { IApprovalRequest } from "../types/ManagerTypes";
 
 export const getUserDataFromSharepoint = async (sp: SPFI, email: string) => {
   try {
@@ -10,7 +11,10 @@ export const getUserDataFromSharepoint = async (sp: SPFI, email: string) => {
   }
 };
 
-export const UserApprovelRequests = async (sp: SPFI, userId: number) => {
+export const UserApprovelRequests = async (
+  sp: SPFI,
+  userId: number,
+): Promise<IApprovalRequest[]> => {
   try {
     const requests = await sp.web.lists
       .getByTitle("ApprovalHistory")
@@ -48,6 +52,7 @@ export const UserApprovelRequests = async (sp: SPFI, userId: number) => {
     return mappedData;
   } catch (e) {
     console.error("Error in user approvels request:", e);
+    throw e;
   }
 };
 
@@ -60,20 +65,19 @@ export const updateApprovelRequest = async (
   ifLastApprovel?: boolean,
   isRejected?: boolean,
   requestRejectedStatusId?: number,
+  pendingApprovalHistoryStatusId?: number | undefined,
 ) => {
   try {
     // Update approval history
-    await sp.web.lists
-      .getByTitle("ApprovalHistory")
-      .items.getById(updateApprovel.historyId)
-      .update({
-        StatusId: updateApprovel.statusId,
-        Comments: updateApprovel.comment,
-        ActionDate: new Date().toISOString(),
-      });
-
+    const approvalHistoryList = sp.web.lists.getByTitle("ApprovalHistory");
     const requestList = sp.web.lists.getByTitle("ProcurementRequests");
     const requestItemId = updateApprovel.requestId;
+
+    await approvalHistoryList.items.getById(updateApprovel.historyId).update({
+      StatusId: updateApprovel.statusId,
+      Comments: updateApprovel.comment,
+      ActionDate: new Date().toISOString(),
+    });
 
     // Rejected
     if (isRejected) {
@@ -122,10 +126,23 @@ export const updateApprovelRequest = async (
     }
 
     // Next Approver
+
+    const nextStep = updateApprovel.CurrentStep + 1;
+
     await requestList.items.getById(requestItemId).update({
       CurrentStep: updateApprovel.CurrentStep + 1,
       CurrentApproverId: updateApprovel.nextApproverId,
     });
+
+    const nextApproval = await approvalHistoryList.items.filter(
+      `RequestId eq ${requestItemId} and StepOrder eq ${nextStep}`,
+    )();
+
+    if (nextApproval.length > 0) {
+      await approvalHistoryList.items.getById(nextApproval[0].Id).update({
+        StatusId: pendingApprovalHistoryStatusId,
+      });
+    }
 
     const nextApprover = await sp.web.siteUsers.getById(
       updateApprovel.nextApproverId,

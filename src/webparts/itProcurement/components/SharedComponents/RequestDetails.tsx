@@ -221,10 +221,14 @@ const RequestDetails = ({
                 border: "1px solid #d1d5db",
               },
             }}
-            options={approvalStatuses.map((status) => ({
-              key: status.Id,
-              text: status.Title,
-            }))}
+            options={approvalStatuses
+              .filter(
+                (item) => item.Title !== "Waiting" && item.Title !== "Pending",
+              )
+              .map((status) => ({
+                key: status.Id,
+                text: status.Title,
+              }))}
           />
         ) : (
           <span
@@ -281,6 +285,7 @@ const RequestDetails = ({
                 textOverflow: "ellipsis",
                 whiteSpace: "nowrap",
                 maxWidth: "250px",
+                borderRadius: "8px",
               }}
             >
               {item.Comment}
@@ -290,6 +295,7 @@ const RequestDetails = ({
       },
     },
   ];
+
   const handleApprovalAction = async () => {
     const requestApprovedStatusId = requestStatuses.find(
       (item) => item.Title === "Approved",
@@ -352,19 +358,26 @@ const RequestDetails = ({
       request?.CurrentStep !== maxHistoryStepOrders &&
       updateApprovel.statusTitle !== "Rejected"
     ) {
-      await updateApprovelRequest(
-        sp,
-        {
-          ...updateApprovel,
-          requestId: request?.Id,
-          CurrentStep: request.CurrentStep,
-          nextApproverId,
-        },
-        context,
-        requestPageUrl!,
-        undefined,
-        false,
-      );
+      const pendingApprovalHistoryStatusId = approvalStatuses.find(
+        (s) => s.Title === "Pending",
+      )?.Id;
+
+    await updateApprovelRequest(
+      sp,
+      {
+        ...updateApprovel,
+        requestId: request.Id,
+        CurrentStep: request.CurrentStep,
+        nextApproverId,
+      },
+      context,
+      requestPageUrl!,
+      undefined, 
+      false, 
+      undefined, 
+      undefined, 
+      pendingApprovalHistoryStatusId, 
+    );
       setRefreshInbox?.((prev) => !prev);
       setOpenRequestDetails(false);
     }
@@ -376,6 +389,7 @@ const RequestDetails = ({
     !updateApprovel.historyId ||
     !updateApprovel.statusId ||
     updateApprovel.statusId === updateApprovel.oldStatusId ||
+    updateApprovel?.statusTitle === "Waiting" ||
     (isReject && !updateApprovel.comment.trim());
 
   return openRequestDetails ? (

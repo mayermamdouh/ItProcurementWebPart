@@ -273,9 +273,7 @@ const CreateOrEditRequest = ({
           ...saveDraftData,
           totalAmount,
           statusId: pendingStatus?.Id ?? 0,
-          approvelStatusId: approvalStatuses.find(
-            (status) => status.Title === "Pending",
-          )?.Id,
+          approvalStatuses: approvalStatuses,
         },
         draftedItems,
         selectedItems,
@@ -304,9 +302,11 @@ const CreateOrEditRequest = ({
           ...saveDraftData,
           totalAmount,
           statusId: pendingStatus?.Id ?? 0,
-          approvelStatusId: approvalStatuses.find(
-            (status) => status.Title === "Pending",
-          )?.Id,
+          approvalStatuses: approvalStatuses
+          
+          // .find(
+          //   (status) => status.Title === "Waiting",
+          // )?.Id,
         },
         selectedItems,
         user,
