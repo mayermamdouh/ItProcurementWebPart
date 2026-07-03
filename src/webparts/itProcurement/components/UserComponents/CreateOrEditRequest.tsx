@@ -215,41 +215,48 @@ const CreateOrEditRequest = ({
   };
 
   const handleSaveAsDraft = async () => {
-    if (choosenItem) {
-      await updateDraft(
-        sp,
-        choosenItem.Id,
-        { ...saveDraftData, totalAmount },
-        draftedItems,
-        selectedItems,
-      );
-      setRefreshRequests(true);
-      setActiveView("MyRequests");
-      setSaveDraftData({
-        title: "",
-        businessUnitId: 0,
-        comment: "",
-      });
-      setSelectedItems([]);
-    } else {
-      await saveAsDraft(
-        sp,
-        {
-          ...saveDraftData,
-          totalAmount,
-          statusId: draftStatus?.Id ?? 0,
-        },
-        selectedItems,
-        user,
-      );
-      setRefreshRequests(true);
-      setActiveView("MyRequests");
-      setSaveDraftData({
-        title: "",
-        businessUnitId: 0,
-        comment: "",
-      });
-      setSelectedItems([]);
+    setLoadingEdit(true);
+    try {
+      if (choosenItem) {
+        await updateDraft(
+          sp,
+          choosenItem.Id,
+          { ...saveDraftData, totalAmount },
+          draftedItems,
+          selectedItems,
+        );
+        setRefreshRequests(true);
+        setActiveView("MyRequests");
+        setSaveDraftData({
+          title: "",
+          businessUnitId: 0,
+          comment: "",
+        });
+        setSelectedItems([]);
+      } else {
+        await saveAsDraft(
+          sp,
+          {
+            ...saveDraftData,
+            totalAmount,
+            statusId: draftStatus?.Id ?? 0,
+          },
+          selectedItems,
+          user,
+        );
+        setRefreshRequests(true);
+        setActiveView("MyRequests");
+        setSaveDraftData({
+          title: "",
+          businessUnitId: 0,
+          comment: "",
+        });
+        setSelectedItems([]);
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoadingEdit(false);
     }
   };
 
@@ -264,70 +271,73 @@ const CreateOrEditRequest = ({
   });
 
   const handleSubmitRequest = async () => {
-    const selectedBU = getSelectedBusinessUnit();
-    if (choosenItem) {
-      await submitDraft(
-        sp,
-        choosenItem.Id,
-        {
-          ...saveDraftData,
-          totalAmount,
-          statusId: pendingStatus?.Id ?? 0,
-          approvalStatuses: approvalStatuses,
-        },
-        draftedItems,
-        selectedItems,
-        {
-          ...businessUnit,
-          BUManager: mapUser(selectedBU?.BUManager),
-          BUFinance: mapUser(selectedBU?.BUFinance),
-          FinanceManager: mapUser(selectedBU?.FinanceManager),
-          ProcurementManager: mapUser(selectedBU?.ProcurementManager),
-        },
-        context,
-        requestPageUrl,
-      );
-      setRefreshRequests(true);
-      setActiveView("MyRequests");
-      setSaveDraftData({
-        title: "",
-        businessUnitId: 0,
-        comment: "",
-      });
-      setSelectedItems([]);
-    } else {
-      await submitRequest(
-        sp,
-        {
-          ...saveDraftData,
-          totalAmount,
-          statusId: pendingStatus?.Id ?? 0,
-          approvalStatuses: approvalStatuses
-          
-          // .find(
-          //   (status) => status.Title === "Waiting",
-          // )?.Id,
-        },
-        selectedItems,
-        user,
-        {
-          ...businessUnit,
-          BUManager: mapUser(selectedBU?.BUManager),
-          BUFinance: mapUser(selectedBU?.BUFinance),
-          FinanceManager: mapUser(selectedBU?.FinanceManager),
-          ProcurementManager: mapUser(selectedBU?.ProcurementManager),
-        },
-        context,
-        requestPageUrl,
-      );
-      setRefreshRequests(true);
-      setActiveView("MyRequests");
-      setSaveDraftData({
-        title: "",
-        businessUnitId: 0,
-        comment: "",
-      });
-      setSelectedItems([]);
+    setLoadingEdit(true);
+    try {
+      const selectedBU = getSelectedBusinessUnit();
+      if (choosenItem) {
+        await submitDraft(
+          sp,
+          choosenItem.Id,
+          {
+            ...saveDraftData,
+            totalAmount,
+            statusId: pendingStatus?.Id ?? 0,
+            approvalStatuses: approvalStatuses,
+          },
+          draftedItems,
+          selectedItems,
+          {
+            ...businessUnit,
+            BUManager: mapUser(selectedBU?.BUManager),
+            BUFinance: mapUser(selectedBU?.BUFinance),
+            FinanceManager: mapUser(selectedBU?.FinanceManager),
+            ProcurementManager: mapUser(selectedBU?.ProcurementManager),
+          },
+          context,
+          requestPageUrl,
+        );
+        setRefreshRequests(true);
+        setActiveView("MyRequests");
+        setSaveDraftData({
+          title: "",
+          businessUnitId: 0,
+          comment: "",
+        });
+        setSelectedItems([]);
+      } else {
+        await submitRequest(
+          sp,
+          {
+            ...saveDraftData,
+            totalAmount,
+            statusId: pendingStatus?.Id ?? 0,
+            approvalStatuses: approvalStatuses,
+          },
+          selectedItems,
+          user,
+          {
+            ...businessUnit,
+            BUManager: mapUser(selectedBU?.BUManager),
+            BUFinance: mapUser(selectedBU?.BUFinance),
+            FinanceManager: mapUser(selectedBU?.FinanceManager),
+            ProcurementManager: mapUser(selectedBU?.ProcurementManager),
+          },
+          context,
+          requestPageUrl,
+        );
+        setRefreshRequests(true);
+        setActiveView("MyRequests");
+        setSaveDraftData({
+          title: "",
+          businessUnitId: 0,
+          comment: "",
+        });
+        setSelectedItems([]);
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoadingEdit(false);
     }
   };
 

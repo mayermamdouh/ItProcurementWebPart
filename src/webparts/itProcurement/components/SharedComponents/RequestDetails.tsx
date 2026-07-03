@@ -20,10 +20,10 @@ import {
   getUserRquestItems,
 } from "../../services/UserRequests";
 import styles from "../ItProcurement.module.scss";
-import { PrimaryButton, TooltipHost } from "office-ui-fabric-react";
+import { Spinner, SpinnerSize, TooltipHost } from "office-ui-fabric-react";
 import { updateApprovelRequest } from "../../services/ManagerRquests";
-import { Icon } from "@fluentui/react";
 import RequestInfoDisplay from "../UserComponents/RequestInfoDisplay";
+import { spinnerStyles } from "../UserComponents/MyRequests";
 
 const RequestDetails = ({
   openRequestDetails,
@@ -55,6 +55,7 @@ const RequestDetails = ({
     comment: "",
     oldStatusId: 0,
   });
+  const [loading, setLoading] = useState(true);
 
   const request = requestDetails ?? requestFromProcurementData;
 
@@ -89,12 +90,24 @@ const RequestDetails = ({
   };
 
   useEffect(() => {
-    Promise.all([
-      getRequestProducts(),
-      getRequestApprovalDetails(),
-      getRquestStatus(),
-      getApprovelStatus(),
-    ]);
+    const fetchData = async () => {
+      setLoading(true);
+
+      try {
+        await Promise.all([
+          getRequestProducts(),
+          getRequestApprovalDetails(),
+          getRquestStatus(),
+          getApprovelStatus(),
+        ]);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
   }, []);
 
   const getStatusProperties = () => {
@@ -362,22 +375,22 @@ const RequestDetails = ({
         (s) => s.Title === "Pending",
       )?.Id;
 
-    await updateApprovelRequest(
-      sp,
-      {
-        ...updateApprovel,
-        requestId: request.Id,
-        CurrentStep: request.CurrentStep,
-        nextApproverId,
-      },
-      context,
-      requestPageUrl!,
-      undefined, 
-      false, 
-      undefined, 
-      undefined, 
-      pendingApprovalHistoryStatusId, 
-    );
+      await updateApprovelRequest(
+        sp,
+        {
+          ...updateApprovel,
+          requestId: request.Id,
+          CurrentStep: request.CurrentStep,
+          nextApproverId,
+        },
+        context,
+        requestPageUrl!,
+        undefined,
+        false,
+        undefined,
+        undefined,
+        pendingApprovalHistoryStatusId,
+      );
       setRefreshInbox?.((prev) => !prev);
       setOpenRequestDetails(false);
     }
@@ -393,79 +406,92 @@ const RequestDetails = ({
     (isReject && !updateApprovel.comment.trim());
 
   return openRequestDetails ? (
-    <div className={styles.requestDetails}>
-      <RequestInfoDisplay
-        request={request}
-        approvalHistory={approvalHistory}
-        getStatusProperties={getStatusProperties}
-      />
-      <div className={styles.ItemDetailsDiv}>Items Details </div>
-      <DetailsList
-        items={items}
-        columns={columns}
-        selectionMode={SelectionMode.none}
-        styles={{
-          root: {
+    <>
+      {" "}
+      {loading ? (
+        <div
+          style={{
             marginTop: "20px",
-            backgroundColor: "#fff",
-            border: "1px solid #e5e7eb",
-            borderRadius: "12px",
-          },
-          headerWrapper: {
-            backgroundColor: "#f8fafc",
-            borderBottom: "1px solid #e5e7eb",
-          },
-          contentWrapper: {
-            backgroundColor: "#fff",
-          },
-        }}
-      />
-
-      <div className={styles.ItemDetailsDiv}>Approval Details </div>
-      <DetailsList
-        items={approvalHistory}
-        columns={approvalColumns}
-        selectionMode={SelectionMode.none}
-        styles={{
-          root: {
-            marginTop: "20px",
-            backgroundColor: "#fff",
-            border: "1px solid #e5e7eb",
-            borderRadius: "12px",
-          },
-          headerWrapper: {
-            backgroundColor: "#f8fafc",
-            borderBottom: "1px solid #e5e7eb",
-          },
-          contentWrapper: {
-            backgroundColor: "#fff",
-          },
-        }}
-      />
-      {isApprovalPage && (
-        <div className={styles.createRequestButton}>
-          <DefaultButton
-            style={{
-              flex: 1,
+          }}
+        >
+          <Spinner size={SpinnerSize.large} styles={spinnerStyles} />
+        </div>
+      ) : (
+        <div className={styles.requestDetails}>
+          <RequestInfoDisplay
+            request={request}
+            approvalHistory={approvalHistory}
+            getStatusProperties={getStatusProperties}
+          />
+          <div className={styles.ItemDetailsDiv}>Items Details </div>
+          <DetailsList
+            items={items}
+            columns={columns}
+            selectionMode={SelectionMode.none}
+            styles={{
+              root: {
+                marginTop: "20px",
+                backgroundColor: "#fff",
+                border: "1px solid #e5e7eb",
+                borderRadius: "12px",
+              },
+              headerWrapper: {
+                backgroundColor: "#f8fafc",
+                borderBottom: "1px solid #e5e7eb",
+              },
+              contentWrapper: {
+                backgroundColor: "#fff",
+              },
             }}
-            className={styles.button}
-            text="Cancel"
-            onClick={() => setOpenRequestDetails(false)}
           />
 
-          <DefaultButton
-            style={{
-              flex: 1,
-              cursor: isDisabled ? "not-allowed" : "pointer",
+          <div className={styles.ItemDetailsDiv}>Approval Details </div>
+          <DetailsList
+            items={approvalHistory}
+            columns={approvalColumns}
+            selectionMode={SelectionMode.none}
+            styles={{
+              root: {
+                marginTop: "20px",
+                backgroundColor: "#fff",
+                border: "1px solid #e5e7eb",
+                borderRadius: "12px",
+              },
+              headerWrapper: {
+                backgroundColor: "#f8fafc",
+                borderBottom: "1px solid #e5e7eb",
+              },
+              contentWrapper: {
+                backgroundColor: "#fff",
+              },
             }}
-            disabled={isDisabled}
-            className={`${styles.button} ${!isDisabled ? styles.activeButton : styles.disabledButton}`}
-            text="Save"
-            onClick={handleApprovalAction}
           />
+          {isApprovalPage && (
+            <div className={styles.createRequestButton}>
+              <DefaultButton
+                style={{
+                  flex: 1,
+                }}
+                className={styles.button}
+                text="Cancel"
+                onClick={() => setOpenRequestDetails(false)}
+              />
+
+              <DefaultButton
+                style={{
+                  flex: 1,
+                  cursor: isDisabled ? "not-allowed" : "pointer",
+                }}
+                disabled={isDisabled}
+                className={`${styles.button} ${!isDisabled ? styles.activeButton : styles.disabledButton}`}
+                text="Save"
+                onClick={handleApprovalAction}
+              />
+            </div>
+          )}
         </div>
       )}
-    </div>
+    </>
   ) : null;
 };
 

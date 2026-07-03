@@ -13,9 +13,7 @@ import {
 } from "@fluentui/react";
 import { Spinner, SpinnerSize } from "@fluentui/react/lib/Spinner";
 import {
-  IApprovalHistory,
   IProcurementRequestsStatus,
-  IUserInfo,
   IUserRequest,
 } from "../../types/UserTypes";
 import RequestDetails from "../SharedComponents/RequestDetails";
@@ -30,8 +28,7 @@ import { TooltipHost } from "office-ui-fabric-react/lib/components/Tooltip/Toolt
 import { spinnerStyles } from "../UserComponents/MyRequests";
 import { Dropdown } from "office-ui-fabric-react/lib/components/Dropdown/Dropdown";
 import { TextField } from "office-ui-fabric-react/lib/components/TextField/TextField";
-import { PrimaryButton } from "office-ui-fabric-react/lib/components/Button/PrimaryButton/PrimaryButton";
-import { set } from "@microsoft/sp-lodash-subset/lib/index";
+
 
 const ApprovalInbox = ({
   sp,
@@ -481,6 +478,7 @@ const ApprovalInbox = ({
       key: "Actions",
       name: "Actions",
       minWidth: 170,
+      headerClassName: styles.amountHeader,
       onRender: (item) => {
         const requestProcurement = requestsFromProcurement?.find(
           (request) => request.Id === item.RequestId,

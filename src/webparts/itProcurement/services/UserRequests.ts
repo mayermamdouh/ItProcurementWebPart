@@ -722,7 +722,6 @@ export const submitDraft = async (
         ...x,
         StepOrder: index + 1,
       }));
-
     await Promise.all(
       approvers.map((approver) =>
         sp.web.lists.getByTitle("ApprovalHistory").items.add({
@@ -731,7 +730,7 @@ export const submitDraft = async (
           StepOrder: approver.StepOrder,
           Role: approver.Role,
           ApproverId: approver.ApproverId,
-          StatusId: saveDraftData.approvelStatusId,
+          StatusId: approver.StatusId,
 
           ActionDate: new Date(),
         }),
