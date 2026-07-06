@@ -332,3 +332,16 @@
   border-radius: 999px;
   background-color: #0f766e;
 }
+
+.filterContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin: 20px 0px;
+}
+
+.filterRow {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+}

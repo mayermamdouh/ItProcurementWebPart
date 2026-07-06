@@ -79,7 +79,7 @@ export const updateApprovelRequest = async (
       ActionDate: new Date().toISOString(),
     });
 
-    // Rejected
+
     if (isRejected) {
       await requestList.items.getById(requestItemId).update({
         CurrentStep: null,

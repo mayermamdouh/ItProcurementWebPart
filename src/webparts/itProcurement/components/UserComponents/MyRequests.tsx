@@ -3,6 +3,7 @@ import {
   DetailsList,
   IColumn,
   SelectionMode,
+  TextField,
 } from "@fluentui/react";
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -18,6 +19,9 @@ import { Spinner, SpinnerSize } from "@fluentui/react/lib/Spinner";
 import RequestDetails from "../SharedComponents/RequestDetails";
 import styles from "../ItProcurement.module.scss";
 import { ISpinnerStyles } from "office-ui-fabric-react/lib/components/Spinner/Spinner.types";
+import { IDropdownOption } from "office-ui-fabric-react/lib/components/Dropdown/Dropdown.types";
+import { Dropdown } from "office-ui-fabric-react/lib/components/Dropdown/Dropdown";
+import { DatePicker } from "office-ui-fabric-react/lib/components/DatePicker/DatePicker";
 
 export const spinnerStyles: Partial<ISpinnerStyles> = {
   circle: {
@@ -40,7 +44,11 @@ const MyRequests = ({
   const [requests, setRequests] = useState<IUserRequest[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [openRequestDetails, setOpenRequestDetails] = useState<boolean>(false);
+  const [selectedStatus, setSelectedStatus] = useState<string>("All");
 
+  const [searchTitle, setSearchTitle] = useState("");
+  const [fromDate, setFromDate] = useState<Date | undefined>();
+  const [toDate, setToDate] = useState<Date | undefined>();
   const [statuses, setStatuses] = useState<IProcurementRequestsStatus[]>([]);
 
   const getUserRequests = async () => {
@@ -80,6 +88,35 @@ const MyRequests = ({
       clearRequestId();
     }
   }, [getRequestIdSendEmail, requests]);
+
+  const statusOptions: IDropdownOption[] = [
+    { key: "All", text: "All" },
+    { key: "Pending", text: "Pending" },
+    { key: "Approved", text: "Approved" },
+    { key: "Draft", text: "Draft" },
+    { key: "Rejected", text: "Rejected" },
+  ];
+
+  const filteredRequests = requests.filter((request) => {
+
+    const matchesStatus =
+      selectedStatus === "All" || request.Status === selectedStatus;
+
+    const matchesTitle =
+      searchTitle.trim() === "" ||
+      request.Title.toLowerCase().includes(searchTitle.toLowerCase());
+
+    const requestDate = request.RequestDate
+      ? new Date(request.RequestDate)
+      : undefined;
+
+    const matchesFromDate =
+      !fromDate || (requestDate && requestDate >= fromDate);
+
+    const matchesToDate = !toDate || (requestDate && requestDate <= toDate);
+
+    return matchesStatus && matchesTitle && matchesFromDate && matchesToDate;
+  });
 
   const columns: IColumn[] = useMemo(
     () => [
@@ -193,6 +230,13 @@ const MyRequests = ({
     [statuses],
   );
 
+  const handleResetFilters = () => {
+    setSelectedStatus("All");
+    setSearchTitle("");
+    setFromDate(undefined);
+    setToDate(undefined);
+  };
+
   return (
     <div>
       {loading ? (
@@ -206,29 +250,80 @@ const MyRequests = ({
       ) : requests.length > 0 ? (
         <>
           {!openRequestDetails && (
-            <DetailsList
-              items={requests}
-              columns={columns}
-              selectionMode={SelectionMode.none}
-              onItemInvoked={(item) => {
-                handleShowRequestDetails(item);
-              }}
-              styles={{
-                root: {
-                  marginTop: "20px",
-                  backgroundColor: "#fff",
-                  border: "1px solid #e5e7eb",
-                  borderRadius: "12px",
-                },
-                headerWrapper: {
-                  backgroundColor: "#f8fafc",
-                  borderBottom: "1px solid #e5e7eb",
-                },
-                contentWrapper: {
-                  backgroundColor: "#fff",
-                },
-              }}
-            />
+            <>
+              <div className={styles.filterContainer}>
+                <div className={styles.filterRow}>
+                  <TextField
+                    styles={{ root: { flex: 1 } }}
+                    label="Search Title"
+                    placeholder="Search by request title..."
+                    value={searchTitle}
+                    onChange={(_, value) => setSearchTitle(value || "")}
+                  />
+                </div>
+
+                <div className={styles.filterRow}>
+                  <Dropdown
+                    label="Status"
+                    styles={{ root: { flex: 1 } }}
+                    options={statusOptions}
+                    selectedKey={selectedStatus}
+                    onChange={(_, option) =>
+                      setSelectedStatus(option?.key as string)
+                    }
+                  />
+                  <DatePicker
+                    label="From Date"
+                    styles={{ root: { flex: 1 } }}
+                    value={fromDate}
+                    onSelectDate={(date) => setFromDate(date ?? undefined)}
+                  />
+
+                  <DatePicker
+                    label="To Date"
+                    styles={{ root: { flex: 1 } }}
+                    value={toDate}
+                    onSelectDate={(date) => setToDate(date ?? undefined)}
+                  />
+
+                  <DefaultButton
+                    text="Reset Filters"
+                    className={styles.button}
+                    style={{ flex: 1, marginTop: 28 }}
+                    onClick={handleResetFilters}
+                  />
+                </div>
+              </div>
+              {requests.length > 0 && filteredRequests.length === 0 ? (
+                <div className={styles.emptyMessage}>
+                  No requests found for the selected criteria
+                </div>
+              ) : (
+                <DetailsList
+                  items={filteredRequests}
+                  columns={columns}
+                  selectionMode={SelectionMode.none}
+                  onItemInvoked={(item) => {
+                    handleShowRequestDetails(item);
+                  }}
+                  styles={{
+                    root: {
+                      marginTop: "20px",
+                      backgroundColor: "#fff",
+                      border: "1px solid #e5e7eb",
+                      borderRadius: "12px",
+                    },
+                    headerWrapper: {
+                      backgroundColor: "#f8fafc",
+                      borderBottom: "1px solid #e5e7eb",
+                    },
+                    contentWrapper: {
+                      backgroundColor: "#fff",
+                    },
+                  }}
+                />
+              )}
+            </>
           )}
           {choosenItem !== null && openRequestDetails && (
             <>

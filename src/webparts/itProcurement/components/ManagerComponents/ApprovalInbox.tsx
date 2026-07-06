@@ -28,7 +28,8 @@ import { TooltipHost } from "office-ui-fabric-react/lib/components/Tooltip/Toolt
 import { spinnerStyles } from "../UserComponents/MyRequests";
 import { Dropdown } from "office-ui-fabric-react/lib/components/Dropdown/Dropdown";
 import { TextField } from "office-ui-fabric-react/lib/components/TextField/TextField";
-
+import { IDropdownOption } from "office-ui-fabric-react/lib/components/Dropdown/Dropdown.types";
+import { DatePicker } from "office-ui-fabric-react/lib/components/DatePicker/DatePicker";
 
 const ApprovalInbox = ({
   sp,
@@ -54,7 +55,9 @@ const ApprovalInbox = ({
   const [requestData, setRequestData] = useState<IUserRequest>();
   const [requestsFromProcurement, setRequestsFromProcurement] =
     useState<IUserRequest[]>();
-
+  const [selectedStatus, setSelectedStatus] = useState<string>("All");
+  const [fromDate, setFromDate] = useState<Date | undefined>();
+  const [toDate, setToDate] = useState<Date | undefined>();
   const [editingRowId, setEditingRowId] = useState<number | null>(null);
   const [updateApproval, setUpdateApproval] = useState({
     historyId: 0,
@@ -382,7 +385,6 @@ const ApprovalInbox = ({
         const requestProcurement = requestsFromProcurement?.find(
           (request) => item.RequestId === request.Id,
         );
-        console.log("item: ", item);
 
         const canEdit =
           item.ApprovelId === requestProcurement?.CurrentApproverId &&
@@ -525,6 +527,35 @@ const ApprovalInbox = ({
     },
   ];
 
+  const statusOptions: IDropdownOption[] = [
+    { key: "All", text: "All" },
+    { key: "Pending", text: "Pending" },
+    { key: "Approved", text: "Approved" },
+    { key: "Waiting", text: "Waiting" },
+    { key: "Rejected", text: "Rejected" },
+  ];
+
+  const filteredRequests = approvelRequests.filter((request) => {
+    const matchesStatus =
+      selectedStatus === "All" || request.StatusTitle === selectedStatus;
+
+    const actionDate = request.ActionDate
+      ? new Date(request.ActionDate)
+      : undefined;
+
+    const matchesFromDate = !fromDate || (actionDate && actionDate >= fromDate);
+
+    const matchesToDate = !toDate || (actionDate && actionDate <= toDate);
+
+    return matchesStatus && matchesFromDate && matchesToDate;
+  });
+
+  const handleResetFilters = () => {
+    setSelectedStatus("All");
+    setFromDate(undefined);
+    setToDate(undefined);
+  };
+
   return (
     <>
       {loading ? (
@@ -538,37 +569,80 @@ const ApprovalInbox = ({
       ) : (
         <div>
           {" "}
-          {!openRequestDetails && approvelRequests.length > 0 ? (
-            <DetailsList
-              items={approvelRequests}
-              columns={columns}
-              selectionMode={SelectionMode.none}
-              onItemInvoked={(item) => {
-                handleShowRequestDetails(item);
-              }}
-              styles={{
-                root: {
-                  marginTop: "20px",
-                  backgroundColor: "#fff",
-                  border: "1px solid #e5e7eb",
-                  borderRadius: "12px",
-                },
-                headerWrapper: {
-                  backgroundColor: "#f8fafc",
-                  borderBottom: "1px solid #e5e7eb",
-                },
-                contentWrapper: {
-                  backgroundColor: "#fff",
-                },
-              }}
-            />
-          ) : (
-            !openRequestDetails && (
+          <div className={styles.filterContainer}>
+            <div className={styles.filterRow}>
+              <Dropdown
+                label="Status"
+                styles={{ root: { flex: 1 } }}
+                options={statusOptions}
+                selectedKey={selectedStatus}
+                onChange={(_, option) =>
+                  setSelectedStatus(option?.key as string)
+                }
+              />
+
+              <DatePicker
+                label="From Date"
+                styles={{ root: { flex: 1 } }}
+                value={fromDate}
+                onSelectDate={(date) => setFromDate(date ?? undefined)}
+              />
+
+              <DatePicker
+                label="To Date"
+                styles={{ root: { flex: 1 } }}
+                value={toDate}
+                onSelectDate={(date) => setToDate(date ?? undefined)}
+              />
+
+              <DefaultButton
+                text="Reset Filters"
+                className={styles.button}
+                style={{
+                  flex: 1,
+                  marginTop: 28,
+                }}
+                onClick={handleResetFilters}
+              />
+            </div>
+          </div>
+          {!openRequestDetails ? (
+            approvelRequests.length > 0 ? (
+              filteredRequests.length > 0 ? (
+                <DetailsList
+                  items={filteredRequests}
+                  columns={columns}
+                  selectionMode={SelectionMode.none}
+                  onItemInvoked={(item) => {
+                    handleShowRequestDetails(item);
+                  }}
+                  styles={{
+                    root: {
+                      marginTop: "20px",
+                      backgroundColor: "#fff",
+                      border: "1px solid #e5e7eb",
+                      borderRadius: "12px",
+                    },
+                    headerWrapper: {
+                      backgroundColor: "#f8fafc",
+                      borderBottom: "1px solid #e5e7eb",
+                    },
+                    contentWrapper: {
+                      backgroundColor: "#fff",
+                    },
+                  }}
+                />
+              ) : (
+                <div className={styles.emptyMessage}>
+                  No requests found for the selected criteria.
+                </div>
+              )
+            ) : (
               <p className={styles.emptyMessage}>
-                No Approval requests found for you
+                No approval requests found for you.
               </p>
             )
-          )}
+          ) : null}
           {choosenItem && openRequestDetails && (
             <>
               <RequestDetails
