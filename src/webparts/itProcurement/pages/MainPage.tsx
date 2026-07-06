@@ -26,7 +26,6 @@ const MainPage = ({
   >(Number(requestIdViewParam));
 
   const [activeView, setActiveView] = useState<string>("MyRequests");
-  const [editView, setEditView] = useState<boolean>(false);
   const [choosenItem, setChoosenItem] = useState<IUserRequest | null>(null);
   const [refreshRequests, setRefreshRequests] = useState(false);
 
@@ -98,7 +97,7 @@ const MainPage = ({
           setRefreshRequests={setRefreshRequests}
           setChoosenItem={setChoosenItem}
           choosenItem={choosenItem}
-          setEditView={setEditView}
+
           sp={sp}
           userEmail={userDisplayEmail}
           context={context}
@@ -110,7 +109,7 @@ const MainPage = ({
         <CreateOrEditRequest
           setRefreshRequests={setRefreshRequests}
           choosenItem={choosenItem}
-          editView={editView}
+          setChoosenItem={setChoosenItem}
           sp={sp}
           context={context}
           activeView={activeView}

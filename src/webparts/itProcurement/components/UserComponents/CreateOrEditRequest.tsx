@@ -43,10 +43,10 @@ const CreateOrEditRequest = ({
   sp,
   context,
   setActiveView,
-  activeView,
   choosenItem,
   setRefreshRequests,
   requestPageUrl,
+  setChoosenItem,
 }: ICreateRequests) => {
   const [selectedItems, setSelectedItems] = useState<ISelectedItem[]>([]);
   const [draftedItems, setDrafted] = useState<IRequestItem[]>([]);
@@ -84,11 +84,7 @@ const CreateOrEditRequest = ({
     businessUnitId: 0,
     comment: "",
   });
-  const initialSaveDraftData: ISaveDraftData = {
-    title: "",
-    businessUnitId: 0,
-    comment: "",
-  };
+
   const [loadingEdit, setLoadingEdit] = useState(false);
 
   const getRquestItemsIfEdit = async () => {
@@ -375,6 +371,17 @@ const CreateOrEditRequest = ({
     },
   };
 
+  const handleBackButton = () => {
+    setActiveView("MyRequests");
+    setSaveDraftData({
+      title: "",
+      businessUnitId: 0,
+      comment: "",
+    });
+    setSelectedItems([]);
+    setChoosenItem(null);
+  };
+
   return (
     <>
       {loadingEdit ? (
@@ -455,7 +462,7 @@ const CreateOrEditRequest = ({
               name="Back"
               text="Back"
               allowDisabledFocus
-              onClick={() => setActiveView("MyRequests")}
+              onClick={handleBackButton}
             />
             <DefaultButton
               style={{

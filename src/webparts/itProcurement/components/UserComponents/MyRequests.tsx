@@ -34,7 +34,6 @@ const MyRequests = ({
   userEmail,
   setActiveView,
   refreshRequests,
-  setEditView,
   setChoosenItem,
   choosenItem,
   setRefreshRequests,
@@ -66,7 +65,6 @@ const MyRequests = ({
     setChoosenItem(item);
     if (item.Status === "Draft") {
       setActiveView("CreateRequest");
-      setEditView(true);
       setRefreshRequests(false);
     } else {
       setOpenRequestDetails(true);

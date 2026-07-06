@@ -13,7 +13,6 @@ export interface IMyRequests {
   userEmail: string;
   context: any;
   setActiveView: (value: string) => void;
-  setEditView: (value: boolean) => void;
   setChoosenItem: (value: IUserRequest) => void;
   choosenItem: IUserRequest | null;
   refreshRequests: boolean;
@@ -27,9 +26,10 @@ export interface ICreateRequests {
   context: any;
   setActiveView: (value: string) => void;
   activeView: string;
-  editView: boolean;
+
   choosenItem: IUserRequest | null;
   setRefreshRequests: React.Dispatch<React.SetStateAction<boolean>>;
+  setChoosenItem: (value: IUserRequest | null) => void;
   requestPageUrl: string;
 }
 
