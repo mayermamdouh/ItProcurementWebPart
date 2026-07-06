@@ -310,89 +310,96 @@ const RequestDetails = ({
   ];
 
   const handleApprovalAction = async () => {
-    const requestApprovedStatusId = requestStatuses.find(
-      (item) => item.Title === "Approved",
-    );
-
-    const requestRejectedStatusId = requestStatuses.find(
-      (item) => item.Title === "Rejected",
-    );
-
-    const maxHistoryStepOrders =
-      approvalHistory.length > 0
-        ? Math.max(...approvalHistory.map((item) => item.StepOrder))
-        : 0;
-
-    const nextApproval = approvalHistory.find(
-      (item) => item.StepOrder === request.CurrentStep + 1,
-    );
-    const nextApproverId = nextApproval?.ApproverId;
-
-    if (updateApprovel.statusTitle === "Rejected") {
-      await updateApprovelRequest(
-        sp,
-        {
-          ...updateApprovel,
-          requestId: request.Id,
-          CurrentStep: request.CurrentStep,
-          nextApproverId,
-        },
-        context,
-        requestPageUrl!,
-        undefined,
-        false,
-        true,
-        requestRejectedStatusId?.Id,
+    try {
+      setLoading(true);
+      const requestApprovedStatusId = requestStatuses.find(
+        (item) => item.Title === "Approved",
       );
-      setRefreshInbox?.((prev) => !prev);
-      setOpenRequestDetails(false);
-    } else if (
-      // if this last one should make approve
-      request?.CurrentStep === maxHistoryStepOrders &&
-      updateApprovel.statusTitle !== "Rejected"
-    ) {
-      await updateApprovelRequest(
-        sp,
-        {
-          ...updateApprovel,
-          requestId: request?.Id,
-          CurrentStep: request.CurrentStep,
-          nextApproverId,
-        },
-        context,
-        requestPageUrl!,
-        requestApprovedStatusId?.Id,
-        true,
-      );
-      setRefreshInbox?.((prev) => !prev);
-      setOpenRequestDetails(false);
-    } else if (
-      // if not the last approvel and not make rejected
-      request?.CurrentStep !== maxHistoryStepOrders &&
-      updateApprovel.statusTitle !== "Rejected"
-    ) {
-      const pendingApprovalHistoryStatusId = approvalStatuses.find(
-        (s) => s.Title === "Pending",
-      )?.Id;
 
-      await updateApprovelRequest(
-        sp,
-        {
-          ...updateApprovel,
-          requestId: request.Id,
-          CurrentStep: request.CurrentStep,
-          nextApproverId,
-        },
-        context,
-        requestPageUrl!,
-        undefined,
-        false,
-        undefined,
-        undefined,
-        pendingApprovalHistoryStatusId,
+      const requestRejectedStatusId = requestStatuses.find(
+        (item) => item.Title === "Rejected",
       );
-      setRefreshInbox?.((prev) => !prev);
-      setOpenRequestDetails(false);
+
+      const maxHistoryStepOrders =
+        approvalHistory.length > 0
+          ? Math.max(...approvalHistory.map((item) => item.StepOrder))
+          : 0;
+
+      const nextApproval = approvalHistory.find(
+        (item) => item.StepOrder === request.CurrentStep + 1,
+      );
+      const nextApproverId = nextApproval?.ApproverId;
+
+      if (updateApprovel.statusTitle === "Rejected") {
+        await updateApprovelRequest(
+          sp,
+          {
+            ...updateApprovel,
+            requestId: request.Id,
+            CurrentStep: request.CurrentStep,
+            nextApproverId,
+          },
+          context,
+          requestPageUrl!,
+          undefined,
+          false,
+          true,
+          requestRejectedStatusId?.Id,
+        );
+        setRefreshInbox?.((prev) => !prev);
+        setOpenRequestDetails(false);
+      } else if (
+        // if this last one should make approve
+        request?.CurrentStep === maxHistoryStepOrders &&
+        updateApprovel.statusTitle !== "Rejected"
+      ) {
+        await updateApprovelRequest(
+          sp,
+          {
+            ...updateApprovel,
+            requestId: request?.Id,
+            CurrentStep: request.CurrentStep,
+            nextApproverId,
+          },
+          context,
+          requestPageUrl!,
+          requestApprovedStatusId?.Id,
+          true,
+        );
+        setRefreshInbox?.((prev) => !prev);
+        setOpenRequestDetails(false);
+      } else if (
+        // if not the last approvel and not make rejected
+        request?.CurrentStep !== maxHistoryStepOrders &&
+        updateApprovel.statusTitle !== "Rejected"
+      ) {
+        const pendingApprovalHistoryStatusId = approvalStatuses.find(
+          (s) => s.Title === "Pending",
+        )?.Id;
+
+        await updateApprovelRequest(
+          sp,
+          {
+            ...updateApprovel,
+            requestId: request.Id,
+            CurrentStep: request.CurrentStep,
+            nextApproverId,
+          },
+          context,
+          requestPageUrl!,
+          undefined,
+          false,
+          undefined,
+          undefined,
+          pendingApprovalHistoryStatusId,
+        );
+        setRefreshInbox?.((prev) => !prev);
+        setOpenRequestDetails(false);
+      }
+    } catch (e) {
+      console.error("Error in handleApprovalAction:", e);
+    } finally {
+      setLoading(false);
     }
   };
 

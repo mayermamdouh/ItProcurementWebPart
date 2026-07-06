@@ -84,6 +84,11 @@ const CreateOrEditRequest = ({
     businessUnitId: 0,
     comment: "",
   });
+  const initialSaveDraftData: ISaveDraftData = {
+    title: "",
+    businessUnitId: 0,
+    comment: "",
+  };
   const [loadingEdit, setLoadingEdit] = useState(false);
 
   const getRquestItemsIfEdit = async () => {
