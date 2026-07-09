@@ -1,0 +1,260 @@
+import React, { useState } from "react";
+import {
+  TextField,
+  Dropdown,
+  IDropdownOption,
+  DefaultButton,
+} from "@fluentui/react";
+import { ICreateRequests } from "../../../types/UserTypes";
+import styles from "../../ItProcurement.module.scss";
+import {
+  saveDraftHandler,
+  submitRequestHandler,
+} from "./utils/requestHandlers";
+
+import ItemSearch from "./components/ItemSearch";
+import SelectedItemsTable from "./components/SelectedItemsTable";
+import ApproversTable from "../ApproversTable/ApproversTable";
+import { ITextFieldStyles } from "office-ui-fabric-react/lib/components/TextField/TextField.types";
+import LoadingView from "../../SharedComponents/LoadingView";
+import useCreateRequestData from "./hooks/useCreateRequestData";
+import useDraftRequest from "./hooks/useDraftRequest";
+import useRequestForm from "./hooks/useRequestForm";
+import useSelectedItems from "./hooks/useSelectedItems";
+import { useAppContext } from "../../contexts/AppContext";
+import { useLookupContext } from "../../contexts/LookupContext";
+
+const CreateOrEditRequest = ({
+  setActiveView,
+  choosenItem,
+  setRefreshRequests,
+  setChoosenItem,
+}: ICreateRequests) => {
+  const { sp, context, requestPageUrl } = useAppContext();
+  const { procurementStatuses, approvalStatuses, businessUnits } =
+    useLookupContext();
+
+  const {
+    selectedItems,
+    setSelectedItems,
+    searchText,
+    setSearchText,
+    totalAmount,
+    filteredItems,
+    handleSelectItem,
+    handleRemoveItem,
+    handleQuantityChange,
+    resetSelectedItems,
+  } = useSelectedItems();
+
+  const {
+    saveDraftData,
+    setSaveDraftData,
+    handleDataChanged,
+    resetForm,
+    isDisabled,
+  } = useRequestForm();
+
+  const { loading, items, businessUnit, user } = useCreateRequestData();
+
+  const { loadingEdit, draftedItems } = useDraftRequest({
+    choosenItem,
+    setSaveDraftData,
+    setSelectedItems,
+  });
+  const [loadingAction, setLoadingAction] = useState(false);
+
+  const businessUnitOptions: IDropdownOption[] = businessUnits.map((bu) => ({
+    key: bu.Id,
+    text: bu.Title,
+  }));
+
+  const handleSaveAsDraft = async () => {
+    setLoadingAction(true);
+
+    try {
+      if (!user) {
+        return;
+      }
+
+      await saveDraftHandler({
+        sp,
+        choosenItem,
+        draftedItems,
+        selectedItems,
+        saveDraftData,
+        totalAmount,
+        procurementStatuses,
+        user,
+        setRefreshRequests,
+        setActiveView,
+        resetForm,
+        resetSelectedItems,
+      });
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoadingAction(false);
+    }
+  };
+  const handleSubmitRequest = async () => {
+    setLoadingAction(true);
+
+    try {
+      if (!user) {
+        return;
+      }
+
+      await submitRequestHandler({
+        sp,
+        context,
+        requestPageUrl,
+        choosenItem,
+        draftedItems,
+        selectedItems,
+        saveDraftData,
+        totalAmount,
+        procurementStatuses,
+        approvalStatuses,
+        businessUnits,
+        businessUnit,
+        user,
+        setRefreshRequests,
+        setActiveView,
+        resetForm,
+        resetSelectedItems,
+      });
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoadingAction(false);
+    }
+  };
+
+  const isFormValid = !isDisabled && selectedItems.length > 0;
+
+  const selectedBusinessUnit = businessUnits.find(
+    (bu) => bu.Id === saveDraftData.businessUnitId,
+  );
+
+  const textFieldStyles: Partial<ITextFieldStyles> = {
+    fieldGroup: {
+      borderRadius: 8,
+    },
+  };
+
+  const handleBackButton = () => {
+    setActiveView("MyRequests");
+    resetForm();
+    resetSelectedItems();
+    setChoosenItem(null);
+  };
+
+  return (
+    <>
+      {loading || loadingEdit || loadingAction ? (
+        <LoadingView />
+      ) : (
+        <div className={styles.createRquest}>
+          <h2>Create Procurement Request</h2>
+
+          <TextField
+            styles={textFieldStyles}
+            label="Request Title"
+            value={saveDraftData.title}
+            onChange={(_, value) => handleDataChanged("title", value || "")}
+            required
+          />
+
+          <Dropdown
+            label="Business Unit"
+            placeholder="Select Business Unit"
+            options={businessUnitOptions}
+            selectedKey={saveDraftData.businessUnitId}
+            onChange={(_, option) =>
+              handleDataChanged("businessUnitId", Number(option?.key))
+            }
+            required
+          />
+
+          <TextField
+            styles={textFieldStyles}
+            label="Comment"
+            multiline
+            rows={4}
+            value={saveDraftData.comment || ""}
+            onChange={(_, value) => handleDataChanged("comment", value || "")}
+          />
+
+          <ItemSearch
+            searchText={searchText}
+            filteredItems={filteredItems(items)}
+            onSearchChange={setSearchText}
+            onSelectItem={handleSelectItem}
+          />
+
+          {selectedItems.length > 0 && (
+            <div style={{ marginTop: 20 }}>
+              <SelectedItemsTable
+                items={selectedItems}
+                onRemove={handleRemoveItem}
+                onQuantityChange={handleQuantityChange}
+              />
+            </div>
+          )}
+
+          <TextField
+            styles={textFieldStyles}
+            label="Total Amount"
+            value={`${totalAmount} EGP`}
+            disabled
+            readOnly
+          />
+          <ApproversTable
+            selectedBusinessUnit={selectedBusinessUnit}
+            businessUnit={businessUnit}
+            totalAmount={totalAmount}
+          />
+          <div
+            style={{
+              display: "flex",
+              gap: "12px",
+              marginTop: "20px",
+            }}
+          >
+            <DefaultButton
+              className={styles.button}
+              style={{
+                flex: 1,
+              }}
+              name="Back"
+              text="Back"
+              allowDisabledFocus
+              onClick={handleBackButton}
+            />
+            <DefaultButton
+              style={{
+                flex: 1,
+              }}
+              disabled={!isFormValid}
+              className={`${styles.button} ${isFormValid ? styles.activeButton : styles.disabledButton}`}
+              text="Save as Draft"
+              onClick={handleSaveAsDraft}
+            />
+            <DefaultButton
+              style={{
+                flex: 1,
+              }}
+              disabled={!isFormValid}
+              className={`${styles.button} ${isFormValid ? styles.activeButton : styles.disabledButton}`}
+              text="Submit Request"
+              onClick={handleSubmitRequest}
+            />
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+
+export default CreateOrEditRequest;

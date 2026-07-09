@@ -30,6 +30,7 @@ export const UserApprovelRequests = async (
         "Request/Title",
         "Status/Id",
         "Status/Title",
+        "Status/StatusCode",
         "Approver/Id",
         "Approver/Title",
       )
@@ -42,6 +43,7 @@ export const UserApprovelRequests = async (
       ActionDate: item.ActionDate,
       Comments: item.Comments,
       Role: item.Role,
+      Status: item.Status?.StatusCode ?? "",
       StatusTitle: item.Status?.Title ?? "",
       StepOrder: item.StepOrder,
       RequestId: item.Request?.Id,
@@ -78,7 +80,6 @@ export const updateApprovelRequest = async (
       Comments: updateApprovel.comment,
       ActionDate: new Date().toISOString(),
     });
-
 
     if (isRejected) {
       await requestList.items.getById(requestItemId).update({

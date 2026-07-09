@@ -1,10 +1,4 @@
-import { SPFI } from "@pnp/sp";
-
 export interface IApprovelInbox {
-  sp: SPFI;
-  email: string;
-  requestPageUrl: string;
-  context: any;
   getRequestUserIdSendEmail?: number | null;
   clearRequestId: () => void;
 }
@@ -16,9 +10,10 @@ export interface IApprovalRequest {
   ActionDate: string;
   Comments: string | null;
   Role: string;
+  Status: string;
   StatusTitle: string;
+  StatusId: number;
   StepOrder: number;
   RequestId: number;
   ApprovelId: number;
-  StatusId: number;
 }

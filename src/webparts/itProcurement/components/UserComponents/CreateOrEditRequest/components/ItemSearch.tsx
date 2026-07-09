@@ -1,13 +1,6 @@
 import React from "react";
-import { IItem } from "../../types/UserTypes";
-import styles from "../ItProcurement.module.scss";
-
-interface IItemSearchProps {
-  searchText: string;
-  filteredItems: IItem[];
-  onSearchChange: (value: string) => void;
-  onSelectItem: (item: IItem) => void;
-}
+import { IItemSearchProps } from "../../../../types/UserTypes";
+import styles from "../../UserComponents.module.scss";
 
 const ItemSearch = ({
   searchText,
@@ -16,7 +9,7 @@ const ItemSearch = ({
   onSelectItem,
 }: IItemSearchProps) => {
   return (
-    <div style={{ marginTop: 20 }} >
+    <div style={{ marginTop: 20 }}>
       <label
         style={{
           display: "block",

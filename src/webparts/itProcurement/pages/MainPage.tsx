@@ -1,19 +1,13 @@
 import React, { useState, useEffect } from "react";
 import styles from "../components/ItProcurement.module.scss";
-
-import MyRequests from "../components/UserComponents/MyRequests";
-import { IUserPage, IUserRequest } from "../types/UserTypes";
-import CreateOrEditRequest from "../components/UserComponents/CreateOrEditRequest";
+import MyRequests from "../components/UserComponents/MyRequests/MyRequests";
+import { IUserRequest } from "../types/UserTypes";
+import CreateOrEditRequest from "../components/UserComponents/CreateOrEditRequest/CreateOrEditRequest";
 import { PrimaryButton } from "office-ui-fabric-react";
 import ApprovalInbox from "../components/ManagerComponents/ApprovalInbox";
 import { DefaultButton } from "@fluentui/react";
 
-const MainPage = ({
-  sp,
-  userDisplayEmail,
-  context,
-  requestPageUrl,
-}: IUserPage) => {
+const MainPage = () => {
   const params = new URLSearchParams(window.location.search);
   const requestIdParam = params.get("requestId");
   const requestIdViewParam = params.get("requestIdView");
@@ -97,10 +91,6 @@ const MainPage = ({
           setRefreshRequests={setRefreshRequests}
           setChoosenItem={setChoosenItem}
           choosenItem={choosenItem}
-
-          sp={sp}
-          userEmail={userDisplayEmail}
-          context={context}
           setActiveView={setActiveView}
           getRequestIdSendEmail={requestIdViewFromEmail}
           clearRequestId={() => setRequestIdViewFromEmail(null)}
@@ -110,18 +100,11 @@ const MainPage = ({
           setRefreshRequests={setRefreshRequests}
           choosenItem={choosenItem}
           setChoosenItem={setChoosenItem}
-          sp={sp}
-          context={context}
           activeView={activeView}
           setActiveView={setActiveView}
-          requestPageUrl={requestPageUrl}
         />
       ) : (
         <ApprovalInbox
-          sp={sp}
-          email={userDisplayEmail}
-          requestPageUrl={requestPageUrl}
-          context={context}
           getRequestUserIdSendEmail={requestIdFromEmail}
           clearRequestId={() => setRequestIdFromEmail(null)}
         />

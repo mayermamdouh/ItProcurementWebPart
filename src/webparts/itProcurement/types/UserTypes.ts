@@ -1,17 +1,8 @@
 import { SPFI } from "@pnp/sp";
 import { IApprovalRequest } from "./ManagerTypes";
-
-export interface IUserPage {
-  sp: SPFI;
-  userDisplayEmail: string;
-  context: any;
-  requestPageUrl: string;
-}
+import { IDropdownOption } from "@fluentui/react";
 
 export interface IMyRequests {
-  sp: SPFI;
-  userEmail: string;
-  context: any;
   setActiveView: (value: string) => void;
   setChoosenItem: (value: IUserRequest) => void;
   choosenItem: IUserRequest | null;
@@ -22,27 +13,21 @@ export interface IMyRequests {
 }
 
 export interface ICreateRequests {
-  sp: SPFI;
-  context: any;
   setActiveView: (value: string) => void;
   activeView: string;
 
   choosenItem: IUserRequest | null;
   setRefreshRequests: React.Dispatch<React.SetStateAction<boolean>>;
   setChoosenItem: (value: IUserRequest | null) => void;
-  requestPageUrl: string;
 }
 
 export interface IRequestDetails {
   openRequestDetails: boolean;
   requestDetails?: IUserRequest;
-  sp: SPFI;
   requestFromProcurementData?: IUserRequest;
   requestFromArrovel?: IApprovalRequest;
   setRefreshInbox?: React.Dispatch<React.SetStateAction<boolean>>;
   setOpenRequestDetails: React.Dispatch<React.SetStateAction<boolean>>;
-  requestPageUrl?: string;
-  context?: any;
 }
 
 export interface IUserRequest {
@@ -126,6 +111,7 @@ export interface ISaveDraftData {
 export interface IProcurementRequestsStatus {
   Id: number;
   Title: string;
+  StatusCode: string;
   BackgroundColor: string;
   TextColor: string;
 }
@@ -136,4 +122,113 @@ export interface IApproverRow {
   approver?: IUserInfo;
   status?: string;
   comment?: string;
+}
+
+export interface IRequestInfoDisplayProps {
+  request: any;
+  approvalHistory: any[];
+  getStatusProperties: () => React.ReactNode;
+}
+
+export interface IRequestFiltersProps {
+  searchTitle: string;
+  setSearchTitle: (value: string) => void;
+  selectedStatus: string;
+  setSelectedStatus: (value: string) => void;
+  fromDate?: Date;
+  setFromDate: (date: Date | undefined) => void;
+  toDate?: Date;
+  setToDate: (date: Date | undefined) => void;
+  statusOptions: IDropdownOption[];
+  onReset: () => void;
+}
+
+export interface IRequestDetailsViewProps {
+  requestDetails: IUserRequest;
+  openRequestDetails: boolean;
+  setOpenRequestDetails: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+export interface ISaveDraftHandlerProps {
+  sp: SPFI;
+  choosenItem: any;
+  draftedItems: IRequestItem[];
+  selectedItems: ISelectedItem[];
+  saveDraftData: ISaveDraftData;
+  totalAmount: number;
+  procurementStatuses: IStatusMap;
+  user: IUserInfo;
+  setRefreshRequests: (value: boolean) => void;
+  setActiveView: (view: string) => void;
+  resetForm: () => void;
+  resetSelectedItems: () => void;
+}
+
+export interface ISubmitRequestHandlerProps extends ISaveDraftHandlerProps {
+  sp: SPFI;
+  context: any;
+  requestPageUrl: string;
+
+  approvalStatuses: IStatusMap;
+
+  businessUnits: any[];
+  businessUnit: IBusinessUnitApprovers;
+}
+
+export interface IUseDraftRequestProps {
+  choosenItem: any;
+  setSaveDraftData: React.Dispatch<React.SetStateAction<ISaveDraftData>>;
+  setSelectedItems: React.Dispatch<React.SetStateAction<ISelectedItem[]>>;
+}
+
+export interface ISelectedItemsTableProps {
+  items: IItem[];
+  onRemove: (itemId: number) => void;
+  onQuantityChange: (itemId: number, quantity: number) => void;
+}
+
+export interface IItemSearchProps {
+  searchText: string;
+  filteredItems: IItem[];
+  onSearchChange: (value: string) => void;
+  onSelectItem: (item: IItem) => void;
+}
+
+export interface IApproverRow {
+  step: number;
+  role: string;
+  approver?: IUserInfo;
+}
+
+export interface IApproversTableProps {
+  selectedBusinessUnit?: IBusinessUnit;
+  businessUnit: IBusinessUnitApprovers;
+  totalAmount: number;
+}
+
+export interface IUseRequestDetailsProps {
+  sp: any;
+  request?: IUserRequest;
+  requestId?: number;
+}
+
+export interface IUseApprovalActionProps {
+  sp: any;
+  context: any;
+  requestPageUrl: string;
+  request: IUserRequest;
+  approvalHistory: IApprovalHistory[];
+  updateApprovel: {
+    historyId: number;
+    statusId: number;
+    statusTitle: string;
+    comment: string;
+    oldStatusId: number;
+  };
+  setRefreshInbox?: React.Dispatch<React.SetStateAction<boolean>>;
+  setOpenRequestDetails: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+export interface IStatusMap {
+  [key: string]: IProcurementRequestsStatus;
 }

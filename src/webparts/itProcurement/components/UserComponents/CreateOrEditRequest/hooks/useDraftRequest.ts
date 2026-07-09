@@ -1,0 +1,67 @@
+import { useEffect, useState } from "react";
+import {
+  IRequestItem,
+  ISelectedItem,
+  IUseDraftRequestProps,
+} from "../../../../types/UserTypes";
+
+import { useAppContext } from "../../../contexts/AppContext";
+import { getUserRquestItems } from "../../../../services/requestQueries";
+import { getSingleItem } from "../../../../services/lookupServices";
+
+const useDraftRequest = ({
+  choosenItem,
+  setSaveDraftData,
+  setSelectedItems,
+}: IUseDraftRequestProps) => {
+  const { sp } = useAppContext();
+  const [loadingEdit, setLoadingEdit] = useState(false);
+  const [draftedItems, setDraftedItems] = useState<IRequestItem[]>([]);
+
+  useEffect(() => {
+    const loadDraft = async () => {
+      if (!choosenItem || choosenItem.Status !== "DRAFT") return;
+
+      try {
+        setLoadingEdit(true);
+
+        setSaveDraftData({
+          title: choosenItem.Title,
+          businessUnitId: choosenItem.BusinessUnitId,
+          comment: choosenItem.Comment,
+        });
+
+        const requestItems = await getUserRquestItems(sp, choosenItem.Id);
+
+        setDraftedItems(requestItems ?? []);
+
+        const fullItems = await Promise.all(
+          (requestItems ?? []).map(async (requestItem) => {
+            const item = await getSingleItem(sp, requestItem.ItemId);
+
+            return {
+              ...item,
+              Quantity: requestItem.Quantity,
+              LineTotal: requestItem.LineTotal,
+            };
+          }),
+        );
+
+        setSelectedItems(fullItems as ISelectedItem[]);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoadingEdit(false);
+      }
+    };
+
+    loadDraft();
+  }, [choosenItem]);
+
+  return {
+    loadingEdit,
+    draftedItems,
+  };
+};
+
+export default useDraftRequest;

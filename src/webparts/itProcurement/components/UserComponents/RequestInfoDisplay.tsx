@@ -1,12 +1,8 @@
 import React from "react";
-import styles from "../ItProcurement.module.scss";
+import styles from "./UserComponents.module.scss";
+import globalStyles from "../SharedComponents/ItProcurement.module.scss";
 import { Icon } from "@fluentui/react/lib/Icon";
-
-interface IRequestInfoDisplayProps {
-  request: any;
-  approvalHistory: any[];
-  getStatusProperties: () => React.ReactNode;
-}
+import { IRequestInfoDisplayProps } from "../../types/UserTypes";
 
 const RequestInfoDisplay = ({
   request,
@@ -15,21 +11,21 @@ const RequestInfoDisplay = ({
 }: IRequestInfoDisplayProps) => {
   return (
     <>
-      <div className={styles.ItemDetailsDiv}>Request Details</div>
+      <div className={globalStyles.ItemDetailsDiv}>Request Details</div>
 
       <div className={styles.requestInfoGrid}>
         <div className={styles.infoCard}>
           <Icon iconName="TextDocument" className={styles.cardIcon} />
           <div className={styles.cardContent}>
-            <span className={styles.label}>Title</span>
-            <span className={styles.value}>{request?.Title || "-"}</span>
+            <span className={globalStyles.label}>Title</span>
+            <span className={globalStyles.value}>{request?.Title || "-"}</span>
           </div>
         </div>
 
         <div className={styles.infoCard}>
           <Icon iconName="TaskLogo" className={styles.cardIcon} />
           <div className={styles.cardContent}>
-            <span className={styles.label}>Status</span>
+            <span className={globalStyles.label}>Status</span>
             {getStatusProperties()}
           </div>
         </div>
@@ -37,16 +33,18 @@ const RequestInfoDisplay = ({
         <div className={styles.infoCard}>
           <Icon iconName="People" className={styles.cardIcon} />
           <div className={styles.cardContent}>
-            <span className={styles.label}>Business Unit</span>
-            <span className={styles.value}>{request?.BusinessUnit || "-"}</span>
+            <span className={globalStyles.label}>Business Unit</span>
+            <span className={globalStyles.value}>
+              {request?.BusinessUnit || "-"}
+            </span>
           </div>
         </div>
 
         <div className={styles.infoCard}>
           <Icon iconName="Contact" className={styles.cardIcon} />
           <div className={styles.cardContent}>
-            <span className={styles.label}>Current Approver</span>
-            <span className={styles.value}>
+            <span className={globalStyles.label}>Current Approver</span>
+            <span className={globalStyles.value}>
               {request?.CurrentApprover || "-"}
             </span>
           </div>
@@ -55,8 +53,8 @@ const RequestInfoDisplay = ({
         <div className={styles.infoCard}>
           <Icon iconName="NumberedList" className={styles.cardIcon} />
           <div className={styles.cardContent}>
-            <span className={styles.label}>Current Step</span>
-            <span className={styles.value}>
+            <span className={globalStyles.label}>Current Step</span>
+            <span className={globalStyles.value}>
               {request?.CurrentStep || 0}
               {approvalHistory?.length > 0 && ` / ${approvalHistory.length}`}
             </span>
@@ -66,8 +64,8 @@ const RequestInfoDisplay = ({
         <div className={styles.infoCard}>
           <Icon iconName="Calendar" className={styles.cardIcon} />
           <div className={styles.cardContent}>
-            <span className={styles.label}>Submitted Date</span>
-            <span className={styles.value}>
+            <span className={globalStyles.label}>Submitted Date</span>
+            <span className={globalStyles.value}>
               {request?.SubmittedDate
                 ? new Date(request.SubmittedDate).toLocaleDateString()
                 : "-"}
@@ -78,8 +76,8 @@ const RequestInfoDisplay = ({
         <div className={styles.infoCard}>
           <Icon iconName="DateTime2" className={styles.cardIcon} />
           <div className={styles.cardContent}>
-            <span className={styles.label}>Request Date</span>
-            <span className={styles.value}>
+            <span className={globalStyles.label}>Request Date</span>
+            <span className={globalStyles.value}>
               {request?.RequestDate
                 ? new Date(request.RequestDate).toLocaleDateString()
                 : "-"}
@@ -90,8 +88,8 @@ const RequestInfoDisplay = ({
         <div className={styles.infoCard}>
           <Icon iconName="Money" className={styles.cardIcon} />
           <div className={styles.cardContent}>
-            <span className={styles.label}>Total Amount</span>
-            <span className={styles.amount}>
+            <span className={globalStyles.label}>Total Amount</span>
+            <span className={globalStyles.amount}>
               {request?.TotalAmount
                 ? `${Number(request.TotalAmount).toLocaleString()} EGP`
                 : "0 EGP"}

@@ -1,22 +1,12 @@
 import React from "react";
 import {
-  IBusinessUnit,
-  IBusinessUnitApprovers,
-  IUserInfo,
-} from "../../types/UserTypes";
-import styles from "../ItProcurement.module.scss";
+  IApproverRow,
+  IApproversTableProps,
+} from "../../../types/UserTypes";
+import styles from "../UserComponents.module.scss";
+import globalStyles from "../../SharedComponents/ItProcurement.module.scss";
 
-interface IApproverRow {
-  step: number;
-  role: string;
-  approver?: IUserInfo;
-}
 
-interface IApproversTableProps {
-  selectedBusinessUnit?: IBusinessUnit;
-  businessUnit: IBusinessUnitApprovers;
-  totalAmount: number;
-}
 
 const ApproversTable = ({
   selectedBusinessUnit,
@@ -62,7 +52,7 @@ const ApproversTable = ({
 
   return (
     <div className={styles.tableContainer}>
-      <h3 className={styles.title}>Approval Workflow</h3>
+      <h3 className={globalStyles.title}>Approval Workflow</h3>
 
       <table className={styles.table}>
         <thead>

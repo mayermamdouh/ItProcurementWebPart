@@ -1,14 +1,11 @@
 import React, { useMemo } from "react";
 import { DetailsList, IColumn, SelectionMode } from "@fluentui/react";
-import { IItem } from "../../types/UserTypes";
-import styles from "../ItProcurement.module.scss";
+import { IItem, ISelectedItemsTableProps } from "../../../../types/UserTypes";
+import styles from "../../UserComponents.module.scss";
+import globalStyles from "../../../SharedComponents/ItProcurement.module.scss";
 import { TooltipHost } from "office-ui-fabric-react/lib/components/Tooltip/TooltipHost";
 
-interface ISelectedItemsTableProps {
-  items: IItem[];
-  onRemove: (itemId: number) => void;
-  onQuantityChange: (itemId: number, quantity: number) => void;
-}
+
 const SelectedItemsTable = ({
   items,
   onRemove,
@@ -21,14 +18,14 @@ const SelectedItemsTable = ({
         name: "Title",
         fieldName: "Title",
         minWidth: 200,
-        headerClassName: styles.amountHeader,
+        headerClassName: globalStyles.amountHeader,
       },
       {
         key: "Description",
         name: "Description",
         fieldName: "Description",
         minWidth: 250,
-        headerClassName: styles.amountHeader,
+        headerClassName: globalStyles.amountHeader,
         onRender: (item) => (
           <TooltipHost content={item.Description}>
             <div
@@ -49,20 +46,20 @@ const SelectedItemsTable = ({
         name: "Item Code",
         fieldName: "ItemCode",
         minWidth: 150,
-        headerClassName: styles.amountHeader,
+        headerClassName: globalStyles.amountHeader,
       },
       {
         key: "UnitPrice",
         name: "Unit Price",
         fieldName: "UnitPrice",
         minWidth: 120,
-        headerClassName: styles.amountHeader,
+        headerClassName: globalStyles.amountHeader,
       },
       {
         key: "Quantity",
         name: "Quantity",
         minWidth: 150,
-        headerClassName: styles.amountHeader,
+        headerClassName: globalStyles.amountHeader,
         onRender: (item) => (
           <div className={styles.quantityContainer}>
             <button
@@ -89,13 +86,13 @@ const SelectedItemsTable = ({
         name: "Line Total",
         minWidth: 120,
         onRender: (item) => item.LineTotal,
-        headerClassName: styles.amountHeader,
+        headerClassName: globalStyles.amountHeader,
       },
       {
         key: "Actions",
         name: "",
         minWidth: 50,
-        headerClassName: styles.amountHeader,
+        headerClassName: globalStyles.amountHeader,
         onRender: (item) => (
           <span
             style={{
