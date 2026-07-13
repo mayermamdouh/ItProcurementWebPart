@@ -5,7 +5,7 @@ import {
   ISelectedItemsTableProps,
 } from "../../../../../types/UserTypes";
 import styles from "./SelectedItemsTable.module.scss";
-import globalStyles from "../../../../SharedComponents/ItProcurement.module.scss";
+import globalStyles from "../../../../ItProcurement.module.scss";
 import { TooltipHost } from "office-ui-fabric-react/lib/components/Tooltip/TooltipHost";
 
 const SelectedItemsTable = ({

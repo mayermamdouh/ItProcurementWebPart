@@ -10,10 +10,32 @@
   }
 }
 
+.amount {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f766e;
+}
+
 .amountHeader {
   font-weight: 700;
   color: #0f766e;
 }
+
+.label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.value {
+  font-size: 15px;
+  font-weight: 500;
+  color: #111827;
+  word-break: break-word;
+}
+
 
 .emptyMessage {
   text-align: center;

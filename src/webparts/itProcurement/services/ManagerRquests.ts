@@ -1,6 +1,119 @@
 import { SPFI } from "@pnp/sp";
 import { MSGraphClientV3 } from "@microsoft/sp-http";
 import { IApprovalRequest } from "../types/ManagerTypes";
+export const sendEmail = async (
+  context: any,
+  approverEmail: string,
+  requestId: number,
+  requestPageUrl: string,
+  message: string,
+) => {
+  const graphClient: MSGraphClientV3 =
+    await context.msGraphClientFactory.getClient("3");
+
+  // https://6svt7r.sharepoint.com/sites/ITProcurementApprovalCycle/_layouts/15/workbench.aspx
+  try {
+    if (!approverEmail) return;
+    const requestLink = `${requestPageUrl}?requestId=${requestId}`;
+
+    const emailPayload = {
+      message: {
+        subject: "Procurement Request",
+        body: {
+          contentType: "HTML",
+          content: `
+        <h2>📋 Procurement Request</h2>
+
+        ${message}
+
+        <br/>
+
+        <a href="${requestLink}"
+          style="
+            display:inline-block;
+            padding:10px 15px;
+            background:#0078d4;
+            color:#fff;
+            text-decoration:none;
+            border-radius:5px;
+          ">
+          Open Request
+        </a>
+      `,
+        },
+        toRecipients: [
+          {
+            emailAddress: {
+              address: approverEmail,
+            },
+          },
+        ],
+      },
+    };
+
+    await graphClient
+      .api("/users/procurement.approvals@6svt7r.onmicrosoft.com/sendMail")
+      .post(emailPayload);
+  } catch (error) {
+    console.error("Email error:", error);
+    throw error;
+  }
+};
+
+export const sendRequestResultEmail = async (
+  context: any,
+  userEmail: string,
+  status: "Approved" | "Rejected",
+  requestId: number,
+  requestPageUrl: string,
+) => {
+  const graphClient: MSGraphClientV3 =
+    await context.msGraphClientFactory.getClient("3");
+
+  const requestLink = `${requestPageUrl}?requestIdView=${requestId}`;
+
+  const message = {
+    message: {
+      subject: `Procurement Request ${status}`,
+      body: {
+        contentType: "HTML",
+        content: `
+          <h2>Procurement Request ${status}</h2>
+
+          <p>
+            Your procurement request has been
+            <strong>${status}</strong>.
+          </p>
+
+          <br/>
+
+          <a href="${requestLink}"
+             style="
+                display:inline-block;
+                padding:10px 15px;
+                background:#0078d4;
+                color:#fff;
+                text-decoration:none;
+                border-radius:5px;
+             ">
+             Open Request
+          </a>
+        `,
+      },
+      toRecipients: [
+        {
+          emailAddress: {
+            address: userEmail,
+          },
+        },
+      ],
+    },
+  };
+
+  await graphClient
+    .api("/users/procurement.approvals@6svt7r.onmicrosoft.com/sendMail")
+    .post(message);
+};
 
 export const getUserDataFromSharepoint = async (sp: SPFI, email: string) => {
   try {
@@ -302,118 +415,4 @@ export const updateApprovelRequest = async (
   } catch (err) {
     console.error("Error in update approval request:", err);
   }
-};
-
-export const sendEmail = async (
-  context: any,
-  approverEmail: string,
-  requestId: number,
-  requestPageUrl: string,
-  message: string,
-) => {
-  const graphClient: MSGraphClientV3 =
-    await context.msGraphClientFactory.getClient("3");
-
-  // https://6svt7r.sharepoint.com/sites/ITProcurementApprovalCycle/_layouts/15/workbench.aspx
-  try {
-    if (!approverEmail) return;
-    const requestLink = `${requestPageUrl}?requestId=${requestId}`;
-
-    const emailPayload = {
-      message: {
-        subject: "Procurement Request",
-        body: {
-          contentType: "HTML",
-          content: `
-        <h2>📋 Procurement Request</h2>
-
-        ${message}
-
-        <br/>
-
-        <a href="${requestLink}"
-          style="
-            display:inline-block;
-            padding:10px 15px;
-            background:#0078d4;
-            color:#fff;
-            text-decoration:none;
-            border-radius:5px;
-          ">
-          Open Request
-        </a>
-      `,
-        },
-        toRecipients: [
-          {
-            emailAddress: {
-              address: approverEmail,
-            },
-          },
-        ],
-      },
-    };
-
-    await graphClient
-      .api("/users/procurement.approvals@6svt7r.onmicrosoft.com/sendMail")
-      .post(emailPayload);
-  } catch (error) {
-    console.error("Email error:", error);
-    throw error;
-  }
-};
-
-export const sendRequestResultEmail = async (
-  context: any,
-  userEmail: string,
-  status: "Approved" | "Rejected",
-  requestId: number,
-  requestPageUrl: string,
-) => {
-  const graphClient: MSGraphClientV3 =
-    await context.msGraphClientFactory.getClient("3");
-
-  const requestLink = `${requestPageUrl}?requestIdView=${requestId}`;
-
-  const message = {
-    message: {
-      subject: `Procurement Request ${status}`,
-      body: {
-        contentType: "HTML",
-        content: `
-          <h2>Procurement Request ${status}</h2>
-
-          <p>
-            Your procurement request has been
-            <strong>${status}</strong>.
-          </p>
-
-          <br/>
-
-          <a href="${requestLink}"
-             style="
-                display:inline-block;
-                padding:10px 15px;
-                background:#0078d4;
-                color:#fff;
-                text-decoration:none;
-                border-radius:5px;
-             ">
-             Open Request
-          </a>
-        `,
-      },
-      toRecipients: [
-        {
-          emailAddress: {
-            address: userEmail,
-          },
-        },
-      ],
-    },
-  };
-
-  await graphClient
-    .api("/users/procurement.approvals@6svt7r.onmicrosoft.com/sendMail")
-    .post(message);
 };

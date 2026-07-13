@@ -1,6 +1,6 @@
 import React from "react";
 import styles from "./RequestInfoDisplay.module.scss";
-import globalStyles from "../../SharedComponents/ItProcurement.module.scss";
+import globalStyles from "../../ItProcurement.module.scss";
 import { Icon } from "@fluentui/react/lib/Icon";
 import { IRequestInfoDisplayProps } from "../../../types/UserTypes";
 
@@ -11,7 +11,7 @@ const RequestInfoDisplay = ({
 }: IRequestInfoDisplayProps) => {
   return (
     <>
-      <div className={globalStyles.ItemDetailsDiv}>Request Details</div>
+      <div className={styles.ItemDetailsDiv}>Request Details</div>
 
       <div className={styles.requestInfoGrid}>
         <div className={styles.infoCard}>

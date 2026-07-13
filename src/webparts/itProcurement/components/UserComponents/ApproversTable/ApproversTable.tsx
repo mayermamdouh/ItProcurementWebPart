@@ -4,7 +4,7 @@ import {
   IApproversTableProps,
 } from "../../../types/UserTypes";
 import styles from "./ApproversTable.module.scss";
-import globalStyles from "../../SharedComponents/ItProcurement.module.scss";
+import globalStyles from "../../ItProcurement.module.scss";
 
 
 
@@ -52,7 +52,7 @@ const ApproversTable = ({
 
   return (
     <div className={styles.tableContainer}>
-      <h3 className={globalStyles.title}>Approval Workflow</h3>
+      <h3 >Approval Workflow</h3>
 
       <table className={styles.table}>
         <thead>
