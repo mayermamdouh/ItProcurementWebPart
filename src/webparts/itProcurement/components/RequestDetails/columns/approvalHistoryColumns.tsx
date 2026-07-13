@@ -1,6 +1,5 @@
 import React from "react";
-import { Dropdown, IColumn, TextField } from "@fluentui/react";
-import { TooltipHost } from "@fluentui/react";
+import { Dropdown, IColumn, IconButton, TextField } from "@fluentui/react";
 import {
   IApprovalHistory,
   IComment,
@@ -16,7 +15,9 @@ interface Props {
   requestFromProcurementData: any;
   requestFromArrovel: any;
   updateApproval: IUpdateApproval;
-  setUpdateApproval: any;
+  setUpdateApproval: React.Dispatch<React.SetStateAction<IUpdateApproval>>;
+  setSelectedComments: React.Dispatch<React.SetStateAction<IComment[]>>;
+  setIsCommentsDialogOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const getApprovalHistoryColumns = ({
@@ -26,6 +27,8 @@ export const getApprovalHistoryColumns = ({
   requestFromArrovel,
   updateApproval,
   setUpdateApproval,
+  setSelectedComments,
+  setIsCommentsDialogOpen,
 }: Props): IColumn[] => [
   {
     key: "StepOrder",
@@ -136,7 +139,7 @@ export const getApprovalHistoryColumns = ({
         return (
           <Dropdown
             placeholder="Select user"
-            selectedKey={updateApproval.returnToId}
+            selectedKey={updateApproval.returnToHistoryId}
             styles={{
               title: {
                 fontSize: 11,
@@ -162,7 +165,7 @@ export const getApprovalHistoryColumns = ({
               setUpdateApproval((prev: IUpdateApproval) => ({
                 ...prev,
                 returnToId: selectedApproval.ApproverId,
-                returnToName: option?.text,
+                returnToName: option?.text ?? "",
                 returnToStep: selectedApproval.StepOrder,
                 returnToHistoryId: selectedApproval.Id,
               }));
@@ -178,7 +181,7 @@ export const getApprovalHistoryColumns = ({
     key: "Comments",
     name: "Comments",
     fieldName: "Comments",
-    minWidth: 240,
+    minWidth: 300,
     headerClassName: globalStyles.amountHeader,
 
     onRender: (item: IApprovalHistory) => {
@@ -203,41 +206,23 @@ export const getApprovalHistoryColumns = ({
         );
       }
 
+      const comments = Array.isArray(item.Comments) ? item.Comments : [];
+
+      if (comments.length === 0) {
+        return "-";
+      }
+
       return (
-        <>
-          {Array.isArray(item.Comments) &&
-            item.Comments.map((comment: IComment, index) => (
-              <TooltipHost
-                key={index}
-                content={
-                  <>
-                    {comment.toApproverName && (
-                      <div>{comment.toApproverName}</div>
-                    )}
-                    <div>{comment.commentText}</div>
-                  </>
-                }
-              >
-                <div className={styles.displayComments}>
-                  <div className={styles.commentHeader}>
-                    <span className={styles.returnedTo}>
-                      {comment.toApproverName || "-"}
-                    </span>
-
-                    <span className={styles.commentDate}>
-                      {comment.actionDate
-                        ? new Date(comment.actionDate).toLocaleDateString()
-                        : ""}
-                    </span>
-                  </div>
-
-                  <div className={styles.commentText}>
-                    {comment.commentText}
-                  </div>
-                </div>
-              </TooltipHost>
-            ))}
-        </>
+        <IconButton
+          iconProps={{ iconName: "CommentSolid" }}
+          className={styles.commentIcon}
+          title="View Comments"
+          ariaLabel="View Comments"
+          onClick={() => {
+            setSelectedComments(comments);
+            setIsCommentsDialogOpen(true);
+          }}
+        />
       );
     },
   },

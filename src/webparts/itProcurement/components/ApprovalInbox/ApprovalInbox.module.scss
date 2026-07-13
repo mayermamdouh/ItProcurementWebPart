@@ -18,7 +18,6 @@
   width: 100%;
 }
 
-
 .displayComments {
   display: flex;
   flex-direction: column;
@@ -37,24 +36,14 @@
   gap: 8px;
 }
 
-.returnedTo {
-  font-weight: 600;
-  font-size: 12px;
+.commentIcon {
   color: #0f766e;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
 
-.commentText {
-  font-size: 12px;
-  color: #444;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
+  i {
+    font-size: 20px;
+  }
 
-.commentDate {
-  font-size: 11px;
-  color: #888;
+  &:hover {
+    color: #0c625b;
+  }
 }

@@ -1,19 +1,21 @@
 import * as React from "react";
-import { IColumn, TextField } from "@fluentui/react";
-import { TooltipHost } from "office-ui-fabric-react/lib/components/Tooltip/TooltipHost";
+import { IColumn, IconButton, TextField } from "@fluentui/react";
 import { IApprovalRequest } from "../../../types/ManagerTypes";
 import {
   IComment,
   IUpdateApproval,
   IUserRequest,
 } from "../../../types/UserTypes";
-import styles from "../ApprovalInbox.module.scss";
+import globalStyles from "../../ItProcurement.module.scss";
+import styles from '../ApprovalInbox.module.scss';
 
 interface ICommentColumnProps {
   requestsFromProcurement: IUserRequest[];
   editingRowId: number | null;
-  updateApproval: any;
-  setUpdateApproval: React.Dispatch<React.SetStateAction<any>>;
+  updateApproval: IUpdateApproval;
+  setUpdateApproval: React.Dispatch<React.SetStateAction<IUpdateApproval>>;
+  setSelectedComments: React.Dispatch<React.SetStateAction<IComment[]>>;
+  setIsCommentsDialogOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const getCommentColumn = ({
@@ -21,12 +23,14 @@ export const getCommentColumn = ({
   editingRowId,
   updateApproval,
   setUpdateApproval,
+  setSelectedComments,
+  setIsCommentsDialogOpen,
 }: ICommentColumnProps): IColumn => ({
   key: "Comments",
   name: "Comments",
   fieldName: "Comments",
-  minWidth: 220,
-
+  minWidth: 300,
+  headerClassName: globalStyles.amountHeader,
   onRender: (item: IApprovalRequest) => {
     const requestProcurement = requestsFromProcurement.find(
       (request) => request.Id === item.RequestId,
@@ -37,7 +41,6 @@ export const getCommentColumn = ({
       item.StepOrder === requestProcurement?.CurrentStep;
 
     const isEditing = editingRowId === item.Id;
-
 
     if (canEdit && isEditing) {
       return (
@@ -55,39 +58,23 @@ export const getCommentColumn = ({
       );
     }
 
+    const comments = Array.isArray(item.Comments) ? item.Comments : [];
+
+    if (comments.length === 0) {
+      return "-";
+    }
+
     return (
-      <>
-        {Array.isArray(item.Comments) &&
-          item.Comments.map((comment: IComment, index) => (
-            <TooltipHost
-              key={index}
-              content={
-                <>
-                  {comment.toApproverName && (
-                    <div>{comment.toApproverName}</div>
-                  )}
-                  <div>{comment.commentText}</div>
-                </>
-              }
-            >
-              <div className={styles.displayComments}>
-                <div className={styles.commentHeader}>
-                  <span className={styles.returnedTo}>
-                    {comment.toApproverName || "-"}
-                  </span>
-
-                  <span className={styles.commentDate}>
-                    {comment.actionDate
-                      ? new Date(comment.actionDate).toLocaleDateString()
-                      : ""}
-                  </span>
-                </div>
-
-                <div className={styles.commentText}>{comment.commentText}</div>
-              </div>
-            </TooltipHost>
-          ))}
-      </>
+      <IconButton
+        iconProps={{ iconName: "CommentSolid" }}
+        className={styles.commentIcon}
+        title="View Comments"
+        ariaLabel="View Comments"
+        onClick={() => {
+          setSelectedComments(comments);
+          setIsCommentsDialogOpen(true);
+        }}
+      />
     );
   },
 });

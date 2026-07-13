@@ -3,16 +3,21 @@ import { useRequestDetails } from "./hooks/useRequestDetails";
 import React, { useState } from "react";
 import { getRequestItemsColumns } from "./columns/requestItemsColumns";
 import { getApprovalHistoryColumns } from "./columns/approvalHistoryColumns";
-import { IRequestDetails, IUpdateApproval } from "../../types/UserTypes";
+import {
+  IComment,
+  IRequestDetails,
+  IUpdateApproval,
+} from "../../types/UserTypes";
 
 import styles from "./RequestDetails.module.scss";
 import styleButton from "../SharedComponents/styles/Buttons.module.scss";
 import RequestInfoDisplay from "../UserComponents/RequestInfoDisplay/RequestInfoDisplay";
 import LoadingView from "../SharedComponents/components/LoadingView";
-import { useApprovalAction } from "./hooks/useApprovalAction";
+import { useRequestDetailsApprovalAction } from "./hooks/useRequestDetailsApprovalAction";
 import { detailsListStyles } from "../SharedComponents/RequestsTable.styles";
 import { useAppContext } from "../contexts/AppContext";
 import { useLookupContext } from "../contexts/LookupContext";
+import CommentsDialog from "../SharedComponents/components/CommentDialog/CommentsDialog";
 
 const RequestDetails = ({
   openRequestDetails,
@@ -25,7 +30,8 @@ const RequestDetails = ({
   const { sp, context, requestPageUrl } = useAppContext();
   const { procurementStatuses, approvalStatuses } = useLookupContext();
   const isApprovalPage = !!requestFromProcurementData && !!requestFromArrovel;
-
+  const [selectedComments, setSelectedComments] = useState<IComment[]>([]);
+  const [isCommentsDialogOpen, setIsCommentsDialogOpen] = useState(false);
   const [updateApproval, setUpdateApproval] = useState<IUpdateApproval>({
     historyId: 0,
     statusId: 0,
@@ -49,7 +55,7 @@ const RequestDetails = ({
     requestId: requestFromArrovel?.RequestId,
   });
 
-  const { handleApprovalAction, saving } = useApprovalAction({
+  const { handleApprovalAction, saving } = useRequestDetailsApprovalAction({
     sp,
     context,
     requestPageUrl: requestPageUrl!,
@@ -88,6 +94,8 @@ const RequestDetails = ({
     requestFromArrovel,
     updateApproval,
     setUpdateApproval,
+    setSelectedComments,
+    setIsCommentsDialogOpen,
   });
 
   const isReject =
@@ -130,6 +138,12 @@ const RequestDetails = ({
             columns={approvalColumns}
             selectionMode={SelectionMode.none}
             styles={detailsListStyles}
+          />
+
+          <CommentsDialog
+            isOpen={isCommentsDialogOpen}
+            comments={selectedComments}
+            onDismiss={() => setIsCommentsDialogOpen(false)}
           />
           {isApprovalPage && (
             <div className={styles.createRequestButton}>

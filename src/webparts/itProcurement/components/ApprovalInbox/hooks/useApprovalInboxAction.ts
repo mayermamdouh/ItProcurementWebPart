@@ -3,17 +3,14 @@ import { useLookupContext } from "../../contexts/LookupContext";
 import { useAppContext } from "../../contexts/AppContext";
 import { getUserRequestApprovalDetails } from "../../../services/requestQueries";
 import { processApprovalAction } from "../../helpers/approvalActionHelper";
-import { IUserRequest } from "../../../types/UserTypes";
-
-interface IUpdateApproval {
-  historyId: number;
-  statusId: number;
-  statusTitle: string;
-  comment: string;
-  oldStatusId: number;
-}
+import {
+  IApprovalHistory,
+  IUpdateApproval,
+  IUserRequest,
+} from "../../../types/UserTypes";
 
 interface IProps {
+  approvalHistoryMap: Record<number, IApprovalHistory[]>;
   updateApproval: IUpdateApproval;
   reloadInbox: () => Promise<void>;
   setRefreshInbox: React.Dispatch<React.SetStateAction<boolean>>;
@@ -21,7 +18,8 @@ interface IProps {
   handleCancel: () => void;
 }
 
-export const useApprovalAction = ({
+export const useApprovalInboxAction = ({
+  approvalHistoryMap,
   updateApproval,
   reloadInbox,
   setRefreshInbox,
@@ -37,7 +35,7 @@ export const useApprovalAction = ({
     try {
       setSaving(true);
 
-      const history = await getUserRequestApprovalDetails(sp, request.Id);
+      const history = approvalHistoryMap[request.Id];
 
       await processApprovalAction({
         sp,

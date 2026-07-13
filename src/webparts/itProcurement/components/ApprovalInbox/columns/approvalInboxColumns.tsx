@@ -2,7 +2,13 @@ import * as React from "react";
 import { IColumn } from "@fluentui/react";
 import styles from "../../ItProcurement.module.scss";
 import { IApprovalRequest } from "../../../types/ManagerTypes";
-import { IApprovalHistory, IStatusMap, IUserRequest } from "../../../types/UserTypes";
+import {
+  IApprovalHistory,
+  IComment,
+  IStatusMap,
+  IUpdateApproval,
+  IUserRequest,
+} from "../../../types/UserTypes";
 
 import { getStatusColumn } from "./statusColumn";
 import { getCommentColumn } from "./commentColumn";
@@ -13,13 +19,15 @@ interface IApprovalInboxColumnsProps {
   approvalStatuses: IStatusMap;
   requestsFromProcurement: IUserRequest[];
   editingRowId: number | null;
-  updateApproval: any;
-  setUpdateApproval: React.Dispatch<React.SetStateAction<any>>;
+  updateApproval: IUpdateApproval;
+  setUpdateApproval: React.Dispatch<React.SetStateAction<IUpdateApproval>>;
   handleEdit: (item: IApprovalRequest) => void;
   handleCancel: () => void;
   handleApprovalAction: (request: IUserRequest) => void;
   isDisabled: boolean;
-  approvalHistoryMap:  Record<number, IApprovalHistory[]>;
+  approvalHistoryMap: Record<number, IApprovalHistory[]>;
+  setSelectedComments: React.Dispatch<React.SetStateAction<IComment[]>>;
+  setIsCommentsDialogOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const getApprovalInboxColumns = ({
@@ -33,6 +41,8 @@ export const getApprovalInboxColumns = ({
   handleApprovalAction,
   isDisabled,
   approvalHistoryMap,
+  setSelectedComments,
+  setIsCommentsDialogOpen,
 }: IApprovalInboxColumnsProps): IColumn[] => [
   {
     key: "Title",
@@ -127,6 +137,8 @@ export const getApprovalInboxColumns = ({
     editingRowId,
     updateApproval,
     setUpdateApproval,
+    setSelectedComments,
+    setIsCommentsDialogOpen,
   }),
 
   getActionsColumn({

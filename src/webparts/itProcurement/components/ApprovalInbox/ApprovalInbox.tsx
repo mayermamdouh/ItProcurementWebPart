@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { IApprovalRequest, IApprovelInbox } from "../../types/ManagerTypes";
 import { DefaultButton, DetailsList, SelectionMode } from "@fluentui/react";
-import { IUserRequest } from "../../types/UserTypes";
+import { IComment, IUserRequest } from "../../types/UserTypes";
 import RequestDetails from "../RequestDetails/RequestDetails";
 import styles from "./ApprovalInbox.module.scss";
 import buttomStyle from "../SharedComponents/styles/Buttons.module.scss";
@@ -9,20 +9,27 @@ import LoadingView from "../SharedComponents/components/LoadingView";
 import { useApprovalInbox } from "./hooks/useApprovalInbox";
 import { useApprovalEditing } from "./hooks/useApprovalEditing";
 import { getApprovalInboxColumns } from "./columns/approvalInboxColumns";
-import { useApprovalAction } from "./hooks/useApprovalActions";
+import { useApprovalInboxAction } from "./hooks/useApprovalInboxAction";
 import { useApprovalFilters } from "./hooks/useApprovalFilters";
 import ApprovalInboxFilters from "./components/ApprovalInboxFilters/ApprovalInboxFilters";
 import { detailsListStyles } from "../SharedComponents/RequestsTable.styles";
 import { useAppContext } from "../contexts/AppContext";
 import { getSingleRequest } from "../../services/requestQueries";
 import { useLookupContext } from "../contexts/LookupContext";
-
+import CommentsDialog from "../SharedComponents/components/CommentDialog/CommentsDialog";
 const ApprovalInbox = ({
   getRequestUserIdSendEmail,
   clearRequestId,
 }: IApprovelInbox) => {
   const { sp } = useAppContext();
   const { approvalStatuses } = useLookupContext();
+  const [openRequestDetails, setOpenRequestDetails] = useState<boolean>(false);
+  const [choosenItem, setChoosenItem] = useState<IApprovalRequest | null>(null);
+  const [requestData, setRequestData] = useState<IUserRequest>();
+  const [noPermission, setNoPermission] = useState(false);
+  const [selectedComments, setSelectedComments] = useState<IComment[]>([]);
+  const [isCommentsDialogOpen, setIsCommentsDialogOpen] = useState(false);
+
   const {
     loading,
     approvalRequests: approvelRequests,
@@ -54,18 +61,14 @@ const ApprovalInbox = ({
     setEditingRowId,
   } = useApprovalEditing();
 
-  const { saving, handleApprovalAction } = useApprovalAction({
+  const { saving, handleApprovalAction } = useApprovalInboxAction({
+    approvalHistoryMap,
     updateApproval,
     reloadInbox,
     setRefreshInbox,
     setEditingRowId,
     handleCancel,
   });
-
-  const [openRequestDetails, setOpenRequestDetails] = useState<boolean>(false);
-  const [choosenItem, setChoosenItem] = useState<IApprovalRequest | null>(null);
-  const [requestData, setRequestData] = useState<IUserRequest>();
-  const [noPermission, setNoPermission] = useState(false);
 
   const columns = getApprovalInboxColumns({
     approvalStatuses,
@@ -78,6 +81,8 @@ const ApprovalInbox = ({
     handleApprovalAction,
     isDisabled,
     approvalHistoryMap,
+    setSelectedComments,
+    setIsCommentsDialogOpen,
   });
 
   const handleShowRequestDetails = async (item: IApprovalRequest) => {
@@ -164,6 +169,11 @@ const ApprovalInbox = ({
                       handleShowRequestDetails(item);
                     }}
                     styles={detailsListStyles}
+                  />
+                  <CommentsDialog
+                    isOpen={isCommentsDialogOpen}
+                    comments={selectedComments}
+                    onDismiss={() => setIsCommentsDialogOpen(false)}
                   />
                 </>
               ) : (

@@ -6,7 +6,7 @@ import {
   IUpdateApproval,
   IUserRequest,
 } from "../../../types/UserTypes";
-import { IApprovalRequest } from "../../../types/ManagerTypes";
+import globalStyles from "../../ItProcurement.module.scss";
 
 interface IStatusColumnProps {
   approvalStatuses: IStatusMap;
@@ -29,7 +29,7 @@ export const getReturnToColumn = ({
   name: "ReturnTo",
   fieldName: "ReturnTo",
   minWidth: 180,
-
+  headerClassName: globalStyles.amountHeader,
   onRender: (item) => {
     const requestProcurement = requestsFromProcurement.find(
       (request) => request.Id === item.RequestId,

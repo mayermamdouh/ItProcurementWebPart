@@ -3,6 +3,7 @@ import { DefaultButton, IColumn } from "@fluentui/react";
 import styles from "../../SharedComponents/styles/Buttons.module.scss";
 import { IApprovalRequest } from "../../../types/ManagerTypes";
 import { IUserRequest } from "../../../types/UserTypes";
+import globalStyles from "../../ItProcurement.module.scss";
 
 interface IActionsColumnProps {
   requestsFromProcurement: IUserRequest[];
@@ -26,7 +27,7 @@ export const getActionsColumn = ({
   key: "Actions",
   name: "Actions",
   minWidth: 170,
-
+  headerClassName: globalStyles.amountHeader,
   onRender: (item: IApprovalRequest) => {
     const requestProcurement = requestsFromProcurement.find(
       (request) => request.Id === item.RequestId,

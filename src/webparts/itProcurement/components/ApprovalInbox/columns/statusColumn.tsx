@@ -2,6 +2,7 @@ import * as React from "react";
 import { Dropdown, IColumn } from "@fluentui/react";
 import { IStatusMap, IUserRequest } from "../../../types/UserTypes";
 import { IApprovalRequest } from "../../../types/ManagerTypes";
+import globalStyles from "../../ItProcurement.module.scss";
 
 interface IStatusColumnProps {
   approvalStatuses: IStatusMap;
@@ -22,6 +23,7 @@ export const getStatusColumn = ({
   name: "Status",
   fieldName: "StatusTitle",
   minWidth: 120,
+  headerClassName: globalStyles.amountHeader,
 
   onRender: (item: IApprovalRequest) => {
     const status = approvalStatuses[item.Status];

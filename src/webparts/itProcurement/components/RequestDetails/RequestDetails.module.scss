@@ -65,24 +65,13 @@
   gap: 8px;
 }
 
-.returnedTo {
-  font-weight: 600;
-  font-size: 12px;
+.commentIcon {
   color: #0f766e;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.commentText {
-  font-size: 12px;
-  color: #444;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.commentDate {
-  font-size: 11px;
-  color: #888;
+ 
+  i {
+    font-size: 20px;
+  }
+  &:hover {
+    color: #0c625b;
+  }
 }

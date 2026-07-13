@@ -145,12 +145,14 @@ const handleReturned = async (
   const returnedUser = await sp.web.siteUsers.getById(
     updateApproval.returnToId,
   )();
-
-  await sendApprovalEmail(
+  const message = `
+  <p>Your procurement request has been returned to you for review.</p>`;
+  await sendEmail(
     context,
     returnedUser.Email,
     requestItemId,
     requestPageUrl,
+    message,
   );
 };
 
@@ -173,9 +175,8 @@ const handleNextApproval = async (
       "Status/StatusCode",
     )
     .expand("Approver", "Status")
-    .filter(
-      `RequestId eq ${requestItemId} and Status/StatusCode eq 'RETURNED'`,
-    )();
+    .filter(`RequestId eq ${requestItemId} and Status/StatusCode eq 'RETURNED'`)
+    .orderBy("StepOrder", true)();
 
   if (returnedApproval.length > 0) {
     const returnedItem = returnedApproval[0];
@@ -188,12 +189,16 @@ const handleNextApproval = async (
     await approvalHistoryList.items.getById(returnedItem.Id).update({
       StatusId: pendingApprovalHistoryStatusId,
     });
-
-    await sendApprovalEmail(
+    const message = `
+  <p>A procurement request has been returned to you for another review.</p>
+  <p>Please review the updated request and continue the approval process.</p>
+`;
+    await sendEmail(
       context,
       returnedItem.Approver.EMail,
       requestItemId,
       requestPageUrl,
+      message,
     );
 
     return;
@@ -220,12 +225,16 @@ const handleNextApproval = async (
   await approvalHistoryList.items.getById(nextApprovalItem.Id).update({
     StatusId: pendingApprovalHistoryStatusId,
   });
-
-  await sendApprovalEmail(
+  const message = `
+  <p>A procurement request is waiting for your approval.</p>
+  <p>Please review the request and take the appropriate action.</p>
+`;
+  await sendEmail(
     context,
     nextApprovalItem.Approver.EMail,
     requestItemId,
     requestPageUrl,
+    message,
   );
 };
 
@@ -295,11 +304,12 @@ export const updateApprovelRequest = async (
   }
 };
 
-export const sendApprovalEmail = async (
+export const sendEmail = async (
   context: any,
   approverEmail: string,
   requestId: number,
   requestPageUrl: string,
+  message: string,
 ) => {
   const graphClient: MSGraphClientV3 =
     await context.msGraphClientFactory.getClient("3");
@@ -307,30 +317,32 @@ export const sendApprovalEmail = async (
   // https://6svt7r.sharepoint.com/sites/ITProcurementApprovalCycle/_layouts/15/workbench.aspx
   try {
     if (!approverEmail) return;
-    // `${context.pageContext.web.absoluteUrl}/SitePages/RequestDetails.aspx?requestId=123`
     const requestLink = `${requestPageUrl}?requestId=${requestId}`;
 
-    const message = {
+    const emailPayload = {
       message: {
-        subject: `Procurement Request Awaiting Approval`,
+        subject: "Procurement Request",
         body: {
           contentType: "HTML",
           content: `
-            <h2>📋 Procurement Request Approval</h2>
-            <p>A procurement request is waiting for your approval.</p>
-            <br/>
-            <a href="${requestLink}"
-              style="
-                display:inline-block;
-                padding:10px 15px;
-                background:#0078d4;
-                color:#fff;
-                text-decoration:none;
-                border-radius:5px;
-              ">
-              Open Request
-            </a>
-          `,
+        <h2>📋 Procurement Request</h2>
+
+        ${message}
+
+        <br/>
+
+        <a href="${requestLink}"
+          style="
+            display:inline-block;
+            padding:10px 15px;
+            background:#0078d4;
+            color:#fff;
+            text-decoration:none;
+            border-radius:5px;
+          ">
+          Open Request
+        </a>
+      `,
         },
         toRecipients: [
           {
@@ -344,7 +356,7 @@ export const sendApprovalEmail = async (
 
     await graphClient
       .api("/users/procurement.approvals@6svt7r.onmicrosoft.com/sendMail")
-      .post(message);
+      .post(emailPayload);
   } catch (error) {
     console.error("Email error:", error);
     throw error;

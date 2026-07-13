@@ -2,17 +2,16 @@ import { useState } from "react";
 import { IUseApprovalActionProps } from "../../../types/UserTypes";
 import { useLookupContext } from "../../contexts/LookupContext";
 import { processApprovalAction } from "../../helpers/approvalActionHelper";
+import { useAppContext } from "../../contexts/AppContext";
 
-export const useApprovalAction = ({
-  sp,
-  context,
-  requestPageUrl,
+export const useRequestDetailsApprovalAction = ({
   request,
   approvalHistory,
   updateApproval,
   setRefreshInbox,
   setOpenRequestDetails,
 }: IUseApprovalActionProps) => {
+  const { sp, context, requestPageUrl } = useAppContext();
   const { procurementStatuses, approvalStatuses } = useLookupContext();
   const [saving, setSaving] = useState(false);
 

@@ -1,5 +1,72 @@
 import { SPFI } from "@pnp/sp";
-import { sendApprovalEmail } from "./ManagerRquests";
+import { sendEmail } from "./ManagerRquests";
+
+const createApprovalHistory = async (
+  sp: SPFI,
+  requestId: number,
+  totalAmount: number,
+  approvalStatuses: any,
+  businessUnits: any,
+) => {
+  const pendingStatus = approvalStatuses.PENDING.Id;
+  const waitingStatus = approvalStatuses.WAITING.Id;
+
+  const approvers = [
+    {
+      Role: "Direct Manager",
+      ApproverId: businessUnits.DirectManager.Id,
+      StatusId: pendingStatus,
+    },
+    {
+      Role: "Second Manager",
+      ApproverId: businessUnits.SecondManager.Id,
+      StatusId: waitingStatus,
+    },
+    {
+      Role: "BU Manager",
+      ApproverId: businessUnits.BUManager.Id,
+      StatusId: waitingStatus,
+    },
+    {
+      Role: "Procurement Manager",
+      ApproverId: businessUnits.ProcurementManager.Id,
+      StatusId: waitingStatus,
+    },
+    {
+      Role: "BU Finance",
+      ApproverId: businessUnits.BUFinance.Id,
+      StatusId: waitingStatus,
+    },
+    ...(totalAmount > 5000
+      ? [
+          {
+            Role: "Finance Manager",
+            ApproverId: businessUnits.FinanceManager.Id,
+            StatusId: waitingStatus,
+          },
+        ]
+      : []),
+  ]
+    .filter((x) => x.ApproverId > 0)
+    .map((x, index) => ({
+      ...x,
+      StepOrder: index + 1,
+    }));
+
+  await Promise.all(
+    approvers.map((approver) =>
+      sp.web.lists.getByTitle("ApprovalHistory").items.add({
+        Title: `Request ${requestId}`,
+        RequestId: requestId,
+        StepOrder: approver.StepOrder,
+        Role: approver.Role,
+        ApproverId: approver.ApproverId,
+        StatusId: approver.StatusId,
+        ActionDate: new Date(),
+      }),
+    ),
+  );
+};
 
 export const saveAsDraft = async (
   sp: SPFI,
@@ -102,71 +169,23 @@ export const submitRequest = async (
       ),
     );
 
-    const pendingStatus = saveDraftData.approvalStatuses.PENDING.Id;
-    const waitingStatus = saveDraftData.approvalStatuses.WAITING.Id;
-
-    const approvers = [
-      {
-        Role: "Direct Manager",
-        ApproverId: businessUnits.DirectManager.Id,
-        StatusId: pendingStatus,
-      },
-      {
-        Role: "Second Manager",
-        ApproverId: businessUnits.SecondManager.Id,
-        StatusId: waitingStatus,
-      },
-      {
-        Role: "BU Manager",
-        ApproverId: businessUnits.BUManager.Id,
-        StatusId: waitingStatus,
-      },
-      {
-        Role: "Procurement Manager",
-        ApproverId: businessUnits.ProcurementManager.Id,
-        StatusId: waitingStatus,
-      },
-      {
-        Role: "BU Finance",
-        ApproverId: businessUnits.BUFinance.Id,
-        StatusId: waitingStatus,
-      },
-
-      ...(saveDraftData.totalAmount > 5000
-        ? [
-            {
-              Role: "Finance Manager",
-              ApproverId: businessUnits.FinanceManager.Id,
-              StatusId: waitingStatus,
-            },
-          ]
-        : []),
-    ]
-      .filter((x) => x.ApproverId > 0)
-      .map((x, index) => ({
-        ...x,
-        StepOrder: index + 1,
-      }));
-
-    await Promise.all(
-      approvers.map((approver) =>
-        sp.web.lists.getByTitle("ApprovalHistory").items.add({
-          Title: `Request ${requestId}`,
-          RequestId: requestId,
-          StepOrder: approver.StepOrder,
-          Role: approver.Role,
-          ApproverId: approver.ApproverId,
-          StatusId: approver.StatusId,
-
-          ActionDate: new Date(),
-        }),
-      ),
+    await createApprovalHistory(
+      sp,
+      requestId,
+      saveDraftData.totalAmount,
+      saveDraftData.approvalStatuses,
+      businessUnits,
     );
-    await sendApprovalEmail(
+    const message = `
+  <p>A new procurement request has been submitted and is awaiting your approval.</p>
+  <p>Please review the request and take the appropriate action.</p>
+`;
+    await sendEmail(
       context,
       businessUnits.DirectManager.EMail,
       requestId,
       requestPageUrl,
+      message,
     );
   } catch (error) {
     console.error(error);
@@ -321,70 +340,23 @@ export const submitDraft = async (
       ),
     );
 
-    const pendingStatus = saveDraftData.approvalStatuses.PENDING.Id;
-    const waitingStatus = saveDraftData.approvalStatuses.WAITING.Id;
-
-    const approvers = [
-      {
-        Role: "Direct Manager",
-        ApproverId: businessUnits.DirectManager.Id,
-        StatusId: pendingStatus,
-      },
-      {
-        Role: "Second Manager",
-        ApproverId: businessUnits.SecondManager.Id,
-        StatusId: waitingStatus,
-      },
-      {
-        Role: "BU Manager",
-        ApproverId: businessUnits.BUManager.Id,
-        StatusId: waitingStatus,
-      },
-      {
-        Role: "Procurement Manager",
-        ApproverId: businessUnits.ProcurementManager.Id,
-        StatusId: waitingStatus,
-      },
-      {
-        Role: "BU Finance",
-        ApproverId: businessUnits.BUFinance.Id,
-        StatusId: waitingStatus,
-      },
-
-      ...(saveDraftData.totalAmount > 5000
-        ? [
-            {
-              Role: "Finance Manager",
-              ApproverId: businessUnits.FinanceManager.Id,
-              StatusId: waitingStatus,
-            },
-          ]
-        : []),
-    ]
-      .filter((x) => x.ApproverId > 0)
-      .map((x, index) => ({
-        ...x,
-        StepOrder: index + 1,
-      }));
-    await Promise.all(
-      approvers.map((approver) =>
-        sp.web.lists.getByTitle("ApprovalHistory").items.add({
-          Title: `Request ${requestId}`,
-          RequestId: requestId,
-          StepOrder: approver.StepOrder,
-          Role: approver.Role,
-          ApproverId: approver.ApproverId,
-          StatusId: approver.StatusId,
-
-          ActionDate: new Date(),
-        }),
-      ),
+    await createApprovalHistory(
+      sp,
+      requestId,
+      saveDraftData.totalAmount,
+      saveDraftData.approvalStatuses,
+      businessUnits,
     );
-    await sendApprovalEmail(
+    const message = `
+  <p>A new procurement request has been submitted as a drafted and is awaiting your sumbition</p>
+  
+`;
+    await sendEmail(
       context,
       businessUnits.DirectManager.EMail,
       requestId,
       requestPageUrl,
+      message,
     );
   } catch (error) {
     console.error(error);
