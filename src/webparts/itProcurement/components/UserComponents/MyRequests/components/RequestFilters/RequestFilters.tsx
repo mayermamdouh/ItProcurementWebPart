@@ -2,8 +2,9 @@ import * as React from "react";
 import { DefaultButton, TextField } from "@fluentui/react";
 import { Dropdown } from "@fluentui/react";
 import { DatePicker } from "office-ui-fabric-react/lib/components/DatePicker/DatePicker";
-import styles from "../../../ItProcurement.module.scss";
-import { IRequestFiltersProps } from "../../../../types/UserTypes";
+import styles from "./RequestFilters.module.scss";
+import { IRequestFiltersProps } from "../../../../../types/UserTypes";
+import buttonStyle from "../../../../SharedComponents/styles/Buttons.module.scss";
 
 const RequestFilters = ({
   searchTitle,
@@ -70,7 +71,7 @@ const RequestFilters = ({
 
         <DefaultButton
           text="Reset Filters"
-          className={styles.button}
+          className={buttonStyle.button}
           style={{
             flex: 1,
             marginTop: 28,

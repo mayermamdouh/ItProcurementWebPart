@@ -1,6 +1,6 @@
 import * as React from "react";
 import { DefaultButton, IColumn } from "@fluentui/react";
-import styles from "../../ItProcurement.module.scss";
+import styles from "../../SharedComponents/styles/Buttons.module.scss";
 import { IApprovalRequest } from "../../../types/ManagerTypes";
 import { IUserRequest } from "../../../types/UserTypes";
 

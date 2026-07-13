@@ -1,0 +1,28 @@
+@import "~@fluentui/react/dist/sass/References.scss";
+
+
+.createRequest {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.selectedItemsContainer {
+  margin-top: 20px;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.actionButton {
+  flex: 1;
+}

@@ -2,7 +2,8 @@ import React from "react";
 import { DefaultButton } from "@fluentui/react";
 import { DatePicker } from "office-ui-fabric-react";
 import { Dropdown, IDropdownOption } from "@fluentui/react";
-import styles from "../../ItProcurement.module.scss";
+import styles from "./ApprovalInboxFilters.module.scss";
+import styleButton from "../../../SharedComponents/styles/Buttons.module.scss";
 
 interface IProps {
   selectedStatus: string;
@@ -56,7 +57,7 @@ const ApprovalInboxFilters = ({
 
         <DefaultButton
           text="Reset Filters"
-          className={styles.button}
+          className={styleButton.button}
           style={{
             flex: 1,
             marginTop: 28,

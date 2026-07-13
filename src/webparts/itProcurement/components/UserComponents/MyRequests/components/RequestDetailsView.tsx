@@ -2,9 +2,9 @@ import * as React from "react";
 import { DefaultButton } from "@fluentui/react";
 
 import RequestDetails from "../../../RequestDetails/RequestDetails";
-import { IRequestDetailsViewProps, IUserRequest } from "../../../../types/UserTypes";
+import { IRequestDetailsViewProps } from "../../../../types/UserTypes";
 
-import styles from "../../../ItProcurement.module.scss";
+import buttonStyle from "../../../SharedComponents/styles/Buttons.module.scss";
 
 
 const RequestDetailsView = ({
@@ -22,7 +22,7 @@ const RequestDetailsView = ({
 
       <DefaultButton
         text="Back"
-        className={styles.button}
+        className={buttonStyle.button}
         style={{
           width: "40%",
           margin: "15px auto 0",

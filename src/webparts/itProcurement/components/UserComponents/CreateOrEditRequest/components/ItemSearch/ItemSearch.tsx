@@ -1,6 +1,6 @@
 import React from "react";
-import { IItemSearchProps } from "../../../../types/UserTypes";
-import styles from "../../UserComponents.module.scss";
+import { IItemSearchProps } from "../../../../../types/UserTypes";
+import styles from "./ItemSearch.module.scss";
 
 const ItemSearch = ({
   searchText,
@@ -10,15 +10,7 @@ const ItemSearch = ({
 }: IItemSearchProps) => {
   return (
     <div style={{ marginTop: 20 }}>
-      <label
-        style={{
-          display: "block",
-          marginBottom: "8px",
-          fontWeight: 600,
-        }}
-      >
-        Search Item
-      </label>
+      <label className={styles.label}>Search Item</label>
 
       <div className={styles.searchContainer}>
         <input

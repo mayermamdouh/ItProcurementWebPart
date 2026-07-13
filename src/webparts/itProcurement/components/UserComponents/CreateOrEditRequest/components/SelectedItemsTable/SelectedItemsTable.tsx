@@ -1,10 +1,12 @@
 import React, { useMemo } from "react";
 import { DetailsList, IColumn, SelectionMode } from "@fluentui/react";
-import { IItem, ISelectedItemsTableProps } from "../../../../types/UserTypes";
-import styles from "../../UserComponents.module.scss";
-import globalStyles from "../../../SharedComponents/ItProcurement.module.scss";
+import {
+  IItem,
+  ISelectedItemsTableProps,
+} from "../../../../../types/UserTypes";
+import styles from "./SelectedItemsTable.module.scss";
+import globalStyles from "../../../../SharedComponents/ItProcurement.module.scss";
 import { TooltipHost } from "office-ui-fabric-react/lib/components/Tooltip/TooltipHost";
-
 
 const SelectedItemsTable = ({
   items,
@@ -28,16 +30,7 @@ const SelectedItemsTable = ({
         headerClassName: globalStyles.amountHeader,
         onRender: (item) => (
           <TooltipHost content={item.Description}>
-            <div
-              style={{
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-                maxWidth: "250px",
-              }}
-            >
-              {item.Description}
-            </div>
+            <div className={styles.description}>{item.Description}</div>
           </TooltipHost>
         ),
       },
@@ -95,12 +88,7 @@ const SelectedItemsTable = ({
         headerClassName: globalStyles.amountHeader,
         onRender: (item) => (
           <span
-            style={{
-              cursor: "pointer",
-              color: "red",
-              fontWeight: "bold",
-              fontSize: "18px",
-            }}
+            className={styles.removeButton}
             onClick={() => onRemove(item.Id)}
           >
             ✕

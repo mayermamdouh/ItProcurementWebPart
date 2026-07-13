@@ -3,7 +3,7 @@ import {
   IApproverRow,
   IApproversTableProps,
 } from "../../../types/UserTypes";
-import styles from "../UserComponents.module.scss";
+import styles from "./ApproversTable.module.scss";
 import globalStyles from "../../SharedComponents/ItProcurement.module.scss";
 
 

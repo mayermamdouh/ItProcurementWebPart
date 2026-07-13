@@ -3,12 +3,12 @@ import { useRequestDetails } from "./hooks/useRequestDetails";
 import React, { useState } from "react";
 import { getRequestItemsColumns } from "./columns/requestItemsColumns";
 import { getApprovalHistoryColumns } from "./columns/approvalHistoryColumns";
-import { IRequestDetails } from "../../types/UserTypes";
+import { IRequestDetails, IUpdateApproval } from "../../types/UserTypes";
 
-import styles from "../ItProcurement.module.scss";
-
-import RequestInfoDisplay from "../UserComponents/RequestInfoDisplay";
-import LoadingView from "../SharedComponents/LoadingView";
+import styles from "./RequestDetails.module.scss";
+import styleButton from "../SharedComponents/styles/Buttons.module.scss";
+import RequestInfoDisplay from "../UserComponents/RequestInfoDisplay/RequestInfoDisplay";
+import LoadingView from "../SharedComponents/components/LoadingView";
 import { useApprovalAction } from "./hooks/useApprovalAction";
 import { detailsListStyles } from "../SharedComponents/RequestsTable.styles";
 import { useAppContext } from "../contexts/AppContext";
@@ -26,23 +26,24 @@ const RequestDetails = ({
   const { procurementStatuses, approvalStatuses } = useLookupContext();
   const isApprovalPage = !!requestFromProcurementData && !!requestFromArrovel;
 
-  const [updateApprovel, setUpdateApprovel] = useState({
+  const [updateApproval, setUpdateApproval] = useState<IUpdateApproval>({
     historyId: 0,
     statusId: 0,
     statusTitle: "",
     comment: "",
     oldStatusId: 0,
+    returnToId: 0,
+    returnToName: "",
+    returnToStep: 0,
+    returnToHistoryId: 0,
   });
+
   const request = requestDetails ?? requestFromProcurementData;
   if (!request) {
     return null;
   }
 
-  const {
-    items,
-    approvalHistory,
-    loading,
-  } = useRequestDetails({
+  const { items, approvalHistory, loading } = useRequestDetails({
     sp,
     request,
     requestId: requestFromArrovel?.RequestId,
@@ -54,7 +55,7 @@ const RequestDetails = ({
     requestPageUrl: requestPageUrl!,
     request,
     approvalHistory,
-    updateApprovel,
+    updateApproval,
     setRefreshInbox,
     setOpenRequestDetails,
   });
@@ -81,21 +82,27 @@ const RequestDetails = ({
   const columns = getRequestItemsColumns();
 
   const approvalColumns = getApprovalHistoryColumns({
+    approvalHistory,
     approvalStatuses,
     requestFromProcurementData,
     requestFromArrovel,
-    updateApprovel,
-    setUpdateApprovel,
+    updateApproval,
+    setUpdateApproval,
   });
 
-  const isReject = updateApprovel?.statusTitle === "Rejected";
+  const isReject =
+    updateApproval?.statusTitle === approvalStatuses.REJECTED.Title;
+  const isReturned =
+    updateApproval?.statusTitle === approvalStatuses.RETURNED.Title;
 
   const isDisabled =
-    !updateApprovel.historyId ||
-    !updateApprovel.statusId ||
-    updateApprovel.statusId === updateApprovel.oldStatusId ||
-    updateApprovel?.statusTitle === "Waiting" ||
-    (isReject && !updateApprovel.comment.trim());
+    !updateApproval.historyId ||
+    !updateApproval.statusId ||
+    updateApproval.statusId === updateApproval.oldStatusId ||
+    updateApproval.statusTitle === approvalStatuses.WAITING.Title ||
+    (isReject && !updateApproval.comment.trim()) ||
+    (isReturned &&
+      (!updateApproval.comment.trim() || !updateApproval.returnToId));
 
   return openRequestDetails ? (
     <>
@@ -130,7 +137,7 @@ const RequestDetails = ({
                 style={{
                   flex: 1,
                 }}
-                className={styles.button}
+                className={styleButton.button}
                 text="Cancel"
                 onClick={() => setOpenRequestDetails(false)}
               />
@@ -141,7 +148,7 @@ const RequestDetails = ({
                   cursor: isDisabled ? "not-allowed" : "pointer",
                 }}
                 disabled={isDisabled}
-                className={`${styles.button} ${!isDisabled ? styles.activeButton : styles.disabledButton}`}
+                className={`${styleButton.button} ${!isDisabled ? styleButton.activeButton : styleButton.disabledButton}`}
                 text="Save"
                 onClick={handleApprovalAction}
               />

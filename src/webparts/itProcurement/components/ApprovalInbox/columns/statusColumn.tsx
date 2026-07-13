@@ -30,6 +30,8 @@ export const getStatusColumn = ({
       (request) => request.Id === item.RequestId,
     );
 
+    const ifFirstApprovel = (requestProcurement?.CurrentStep ?? 0) <= 1;
+
     const canEdit =
       item.ApprovelId === requestProcurement?.CurrentApproverId &&
       item.StepOrder === requestProcurement?.CurrentStep;
@@ -50,9 +52,11 @@ export const getStatusColumn = ({
           options={Object.keys(approvalStatuses)
             .map((key) => approvalStatuses[key])
             .filter(
-              (status) =>
-                status.StatusCode !== "WAITING" &&
-                status.StatusCode !== "PENDING",
+              (s) =>
+                s.StatusCode !== approvalStatuses.WAITING.StatusCode &&
+                s.StatusCode !== approvalStatuses.PENDING.StatusCode &&
+                (!ifFirstApprovel ||
+                  s.StatusCode !== approvalStatuses.RETURNED.StatusCode),
             )
             .map((status) => ({
               key: status.Id,

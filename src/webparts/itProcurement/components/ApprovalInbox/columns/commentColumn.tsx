@@ -2,7 +2,12 @@ import * as React from "react";
 import { IColumn, TextField } from "@fluentui/react";
 import { TooltipHost } from "office-ui-fabric-react/lib/components/Tooltip/TooltipHost";
 import { IApprovalRequest } from "../../../types/ManagerTypes";
-import { IUserRequest } from "../../../types/UserTypes";
+import {
+  IComment,
+  IUpdateApproval,
+  IUserRequest,
+} from "../../../types/UserTypes";
+import styles from "../ApprovalInbox.module.scss";
 
 interface ICommentColumnProps {
   requestsFromProcurement: IUserRequest[];
@@ -33,6 +38,7 @@ export const getCommentColumn = ({
 
     const isEditing = editingRowId === item.Id;
 
+
     if (canEdit && isEditing) {
       return (
         <TextField
@@ -40,7 +46,7 @@ export const getCommentColumn = ({
           rows={2}
           value={updateApproval.comment}
           onChange={(_, value) =>
-            setUpdateApproval((prev: any) => ({
+            setUpdateApproval((prev: IUpdateApproval) => ({
               ...prev,
               comment: value ?? "",
             }))
@@ -50,19 +56,38 @@ export const getCommentColumn = ({
     }
 
     return (
-      <TooltipHost content={item.Comments ?? ""}>
-        <div
-          style={{
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-            maxWidth: "250px",
-            borderRadius: "8px",
-          }}
-        >
-          {item.Comments ?? ""}
-        </div>
-      </TooltipHost>
+      <>
+        {Array.isArray(item.Comments) &&
+          item.Comments.map((comment: IComment, index) => (
+            <TooltipHost
+              key={index}
+              content={
+                <>
+                  {comment.toApproverName && (
+                    <div>{comment.toApproverName}</div>
+                  )}
+                  <div>{comment.commentText}</div>
+                </>
+              }
+            >
+              <div className={styles.displayComments}>
+                <div className={styles.commentHeader}>
+                  <span className={styles.returnedTo}>
+                    {comment.toApproverName || "-"}
+                  </span>
+
+                  <span className={styles.commentDate}>
+                    {comment.actionDate
+                      ? new Date(comment.actionDate).toLocaleDateString()
+                      : ""}
+                  </span>
+                </div>
+
+                <div className={styles.commentText}>{comment.commentText}</div>
+              </div>
+            </TooltipHost>
+          ))}
+      </>
     );
   },
 });

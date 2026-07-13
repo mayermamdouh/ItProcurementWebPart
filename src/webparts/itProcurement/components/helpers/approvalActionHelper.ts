@@ -26,48 +26,73 @@ export const processApprovalAction = async ({
   approvalStatuses,
   requestStatuses,
 }: Props) => {
-  const approvedStatus = requestStatuses.APPROVED;
-  const rejectedStatus = requestStatuses.REJECTED;
+  const isRejected =
+    updateApproval.statusTitle === approvalStatuses.REJECTED.Title;
+
+  const isReturned =
+    updateApproval.statusTitle === approvalStatuses.RETURNED.Title;
+
+  const approvedRequestStatus = requestStatuses.APPROVED;
+  const rejectedRequestStatus = requestStatuses.REJECTED;
   const pendingHistoryStatus = approvalStatuses.PENDING;
 
-  const maxStep =
+  const lastStepOrder =
     approvalHistory.length > 0
-      ? Math.max(...approvalHistory.map((x) => x.StepOrder))
+      ? Math.max(...approvalHistory.map((item) => item.StepOrder))
       : 0;
 
-  const nextApproval = approvalHistory.find(
-    (x) => x.StepOrder === request.CurrentStep + 1,
+  const isLastStep = request.CurrentStep === lastStepOrder;
+
+  const nextApprovalStep = approvalHistory.find(
+    (item) => item.StepOrder === request.CurrentStep + 1,
   );
+
+  const currentComments =
+    approvalHistory.find((item) => item.Id === updateApproval.historyId)
+      ?.Comments ?? [];
+
+  const newComment = {
+    action: updateApproval.statusTitle,
+    commentText: updateApproval.comment,
+    fromApproverId: isReturned ? request.CurrentApproverId : undefined,
+    toApproverId: isReturned ? updateApproval.returnToId : undefined,
+    toApproverName: isReturned ? updateApproval.returnToName : undefined,
+    actionDate: new Date().toISOString(),
+  };
 
   const payload = {
     ...updateApproval,
+    comments: [...currentComments, newComment],
     requestId: request.Id,
     CurrentStep: request.CurrentStep,
-    nextApproverId: nextApproval?.ApproverId,
+    nextApproverId: nextApprovalStep?.ApproverId,
   };
 
-  if (updateApproval.statusTitle === approvalStatuses.REJECTED.Title) {
-    return updateApprovelRequest(
-      sp,
-      payload,
-      context,
-      requestPageUrl,
-      undefined,
-      false,
-      true,
-      rejectedStatus.Id,
-    );
-  }
+  let requestStatusId: number | undefined;
+  let isCompleted = false;
+  let isRejectedFlow = false;
+  let historyStatusId: number | undefined;
+  let isReturnedFlow = false;
 
-  if (request.CurrentStep === maxStep) {
-    return updateApprovelRequest(
-      sp,
-      payload,
-      context,
-      requestPageUrl,
-      approvedStatus.Id,
-      true,
-    );
+  switch (true) {
+    case isRejected:
+      requestStatusId = rejectedRequestStatus.Id;
+      isRejectedFlow = true;
+      break;
+
+    case isReturned:
+      isReturnedFlow = true;
+      historyStatusId = pendingHistoryStatus.Id;
+      break;
+
+    case isLastStep:
+      requestStatusId = approvedRequestStatus.Id;
+      isCompleted = true;
+      break;
+
+    default:
+      historyStatusId = pendingHistoryStatus.Id;
+      break;
   }
 
   return updateApprovelRequest(
@@ -75,10 +100,10 @@ export const processApprovalAction = async ({
     payload,
     context,
     requestPageUrl,
-    undefined,
-    false,
-    undefined,
-    undefined,
-    pendingHistoryStatus.Id,
+    requestStatusId,
+    isCompleted,
+    isRejectedFlow,
+    historyStatusId,
+    isReturnedFlow,
   );
 };

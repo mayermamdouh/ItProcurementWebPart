@@ -5,10 +5,10 @@ import { getMyRequestsColumns } from "./columns/myRequestsColumns";
 import { statusOptions } from "../../SharedComponents/constants/MyRequestConstants";
 import useMyRequests from "./hooks/useMyRequests";
 import useRequestFilters from "./hooks/useRequestFilters";
-import RequestFilters from "./components/RequestFilters";
+import RequestFilters from "./components/RequestFilters/RequestFilters";
 import RequestDetailsView from "./components/RequestDetailsView";
-import LoadingView from "../../SharedComponents/LoadingView";
-import EmptyView from "../../SharedComponents/EmptyView";
+import LoadingView from "../../SharedComponents/components/LoadingView";
+import EmptyView from "../../SharedComponents/components/EmptyView";
 import { detailsListStyles } from "../../SharedComponents/RequestsTable.styles";
 
 const MyRequests = ({

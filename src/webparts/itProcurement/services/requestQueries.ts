@@ -156,7 +156,7 @@ export const getUserRequestApprovalDetails = async (
       Id: item.Id,
       StepOrder: item.StepOrder,
       Role: item.Role,
-      Comment: item.Comments,
+      Comments: item.Comments ? JSON.parse(item.Comments) : [],
       Approver: item.Approver?.Title ?? "",
       ApproverId: item.Approver?.Id,
       StatusTitle: item.Status?.Title,

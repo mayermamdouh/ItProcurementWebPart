@@ -5,12 +5,12 @@ import {
 } from "../../../services/ManagerRquests";
 
 import { IApprovalRequest } from "../../../types/ManagerTypes";
-import {
-  IUserRequest,
-} from "../../../types/UserTypes";
+import { IApprovalHistory, IUserRequest } from "../../../types/UserTypes";
 import { useAppContext } from "../../contexts/AppContext";
-import { getSingleRequest } from "../../../services/requestQueries";
-
+import {
+  getSingleRequest,
+  getUserRequestApprovalDetails,
+} from "../../../services/requestQueries";
 
 export const useApprovalInbox = () => {
   const { sp, userDisplayEmail } = useAppContext();
@@ -20,10 +20,13 @@ export const useApprovalInbox = () => {
   const [approvalRequests, setApprovalRequests] = useState<IApprovalRequest[]>(
     [],
   );
+  const [approvalHistoryMap, setApprovalHistoryMap] = useState<
+    Record<number, IApprovalHistory[]>
+  >({});
+
   const [requestsFromProcurement, setRequestsFromProcurement] = useState<
     IUserRequest[]
   >([]);
-
 
   const loadApprovalRequests = useCallback(async () => {
     const user = await getUserDataFromSharepoint(sp, userDisplayEmail);
@@ -40,11 +43,23 @@ export const useApprovalInbox = () => {
     const procurementRequests = await Promise.all(
       requests.map((item) => getSingleRequest(sp, item.RequestId)),
     );
-
     setRequestsFromProcurement(procurementRequests);
+
+    const histories = await Promise.all(
+      requests.map(async (item) => ({
+        requestId: item.RequestId,
+        history: await getUserRequestApprovalDetails(sp, item.RequestId),
+      })),
+    );
+
+    const historyMap: Record<number, IApprovalHistory[]> = {};
+
+    histories.forEach((item) => {
+      historyMap[item.requestId] = item.history;
+    });
+  
+    setApprovalHistoryMap(historyMap);
   }, [sp, userDisplayEmail]);
-
-
 
   const loadData = useCallback(async () => {
     try {
@@ -65,7 +80,7 @@ export const useApprovalInbox = () => {
     loading,
     approvalRequests,
     requestsFromProcurement,
-
+    approvalHistoryMap,
     setRefreshInbox,
     reloadInbox: loadData,
   };

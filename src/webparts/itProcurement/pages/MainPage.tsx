@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
-import styles from "../components/ItProcurement.module.scss";
+import styles from "./MainPage.module.scss";
+import styleButton from "../components/SharedComponents/styles/Buttons.module.scss";
 import MyRequests from "../components/UserComponents/MyRequests/MyRequests";
 import { IUserRequest } from "../types/UserTypes";
 import CreateOrEditRequest from "../components/UserComponents/CreateOrEditRequest/CreateOrEditRequest";
 import { PrimaryButton } from "office-ui-fabric-react";
-import ApprovalInbox from "../components/ManagerComponents/ApprovalInbox";
+import ApprovalInbox from "../components/ApprovalInbox/ApprovalInbox";
 import { DefaultButton } from "@fluentui/react";
 
 const MainPage = () => {
@@ -40,8 +41,8 @@ const MainPage = () => {
       <div className={styles.buttonsDiv}>
         {activeView !== "CreateRequest" && (
           <PrimaryButton
-            className={`${styles.button} ${
-              activeView === "CreateRequest" ? styles.activeButton : ""
+            className={`${styleButton.button} ${
+              activeView === "CreateRequest" ? styleButton.activeButton : ""
             }`}
             style={{
               marginLeft: "auto",
@@ -56,8 +57,8 @@ const MainPage = () => {
         {activeView !== "CreateRequest" && (
           <div className={styles.myRequestsDiv}>
             <DefaultButton
-              className={`${styles.button} ${
-                activeView === "MyRequests" ? styles.activeButton : ""
+              className={`${styleButton.button} ${
+                activeView === "MyRequests" ? styleButton.activeButton : ""
               }`}
               style={{
                 marginLeft: "auto",
@@ -69,8 +70,8 @@ const MainPage = () => {
               onClick={handleChangeActiveButton}
             />
             <DefaultButton
-              className={`${styles.button} ${
-                activeView === "ApprovelInbox" ? styles.activeButton : ""
+              className={`${styleButton.button} ${
+                activeView === "ApprovelInbox" ? styleButton.activeButton : ""
               }`}
               style={{
                 marginLeft: "auto",

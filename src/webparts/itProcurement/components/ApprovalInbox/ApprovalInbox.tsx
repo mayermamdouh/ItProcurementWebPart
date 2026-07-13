@@ -3,14 +3,15 @@ import { IApprovalRequest, IApprovelInbox } from "../../types/ManagerTypes";
 import { DefaultButton, DetailsList, SelectionMode } from "@fluentui/react";
 import { IUserRequest } from "../../types/UserTypes";
 import RequestDetails from "../RequestDetails/RequestDetails";
-import styles from "../ItProcurement.module.scss";
-import LoadingView from "../SharedComponents/LoadingView";
+import styles from "./ApprovalInbox.module.scss";
+import buttomStyle from "../SharedComponents/styles/Buttons.module.scss";
+import LoadingView from "../SharedComponents/components/LoadingView";
 import { useApprovalInbox } from "./hooks/useApprovalInbox";
 import { useApprovalEditing } from "./hooks/useApprovalEditing";
 import { getApprovalInboxColumns } from "./columns/approvalInboxColumns";
 import { useApprovalAction } from "./hooks/useApprovalActions";
 import { useApprovalFilters } from "./hooks/useApprovalFilters";
-import ApprovalInboxFilters from "./components/ApprovalInboxFilters";
+import ApprovalInboxFilters from "./components/ApprovalInboxFilters/ApprovalInboxFilters";
 import { detailsListStyles } from "../SharedComponents/RequestsTable.styles";
 import { useAppContext } from "../contexts/AppContext";
 import { getSingleRequest } from "../../services/requestQueries";
@@ -26,6 +27,7 @@ const ApprovalInbox = ({
     loading,
     approvalRequests: approvelRequests,
     requestsFromProcurement,
+    approvalHistoryMap,
     setRefreshInbox,
     reloadInbox,
   } = useApprovalInbox();
@@ -75,6 +77,7 @@ const ApprovalInbox = ({
     handleCancel,
     handleApprovalAction,
     isDisabled,
+    approvalHistoryMap,
   });
 
   const handleShowRequestDetails = async (item: IApprovalRequest) => {
@@ -130,7 +133,7 @@ const ApprovalInbox = ({
             }}
           >
             <DefaultButton
-              className={styles.button}
+              className={buttomStyle.button}
               text="Back"
               onClick={handleClearPermission}
             />

@@ -1,5 +1,5 @@
 import * as React from "react";
-import styles from "../ItProcurement.module.scss";
+import styles from "../../ItProcurement.module.scss";
 
 interface IEmptyViewProps {
   message: string;

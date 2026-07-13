@@ -6,17 +6,18 @@ import {
   DefaultButton,
 } from "@fluentui/react";
 import { ICreateRequests } from "../../../types/UserTypes";
-import styles from "../../ItProcurement.module.scss";
+import styles from "./CreateOrEditRequest.module.scss";
 import {
   saveDraftHandler,
   submitRequestHandler,
 } from "./utils/requestHandlers";
+import buttonStyle from "../../SharedComponents/styles/Buttons.module.scss";
 
-import ItemSearch from "./components/ItemSearch";
-import SelectedItemsTable from "./components/SelectedItemsTable";
+import ItemSearch from "./components/ItemSearch/ItemSearch";
+import SelectedItemsTable from "./components/SelectedItemsTable/SelectedItemsTable";
 import ApproversTable from "../ApproversTable/ApproversTable";
 import { ITextFieldStyles } from "office-ui-fabric-react/lib/components/TextField/TextField.types";
-import LoadingView from "../../SharedComponents/LoadingView";
+import LoadingView from "../../SharedComponents/components/LoadingView";
 import useCreateRequestData from "./hooks/useCreateRequestData";
 import useDraftRequest from "./hooks/useDraftRequest";
 import useRequestForm from "./hooks/useRequestForm";
@@ -155,7 +156,7 @@ const CreateOrEditRequest = ({
       {loading || loadingEdit || loadingAction ? (
         <LoadingView />
       ) : (
-        <div className={styles.createRquest}>
+        <div className={styles.createRequest}>
           <h2>Create Procurement Request</h2>
 
           <TextField
@@ -223,7 +224,7 @@ const CreateOrEditRequest = ({
             }}
           >
             <DefaultButton
-              className={styles.button}
+              className={buttonStyle.button}
               style={{
                 flex: 1,
               }}
@@ -237,7 +238,7 @@ const CreateOrEditRequest = ({
                 flex: 1,
               }}
               disabled={!isFormValid}
-              className={`${styles.button} ${isFormValid ? styles.activeButton : styles.disabledButton}`}
+              className={`${buttonStyle.button} ${isFormValid ? buttonStyle.activeButton : buttonStyle.disabledButton}`}
               text="Save as Draft"
               onClick={handleSaveAsDraft}
             />
@@ -246,7 +247,7 @@ const CreateOrEditRequest = ({
                 flex: 1,
               }}
               disabled={!isFormValid}
-              className={`${styles.button} ${isFormValid ? styles.activeButton : styles.disabledButton}`}
+              className={`${buttonStyle.button} ${isFormValid ? buttonStyle.activeButton : buttonStyle.disabledButton}`}
               text="Submit Request"
               onClick={handleSubmitRequest}
             />

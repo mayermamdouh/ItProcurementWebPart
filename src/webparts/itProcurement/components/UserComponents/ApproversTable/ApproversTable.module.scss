@@ -1,0 +1,53 @@
+@import "~@fluentui/react/dist/sass/References.scss";
+
+.tableContainer {
+  margin: 20px 0;
+}
+
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.headerCell {
+  background-color: #f3f2f1;
+  color: #0f766e;
+  font-weight: 600;
+  padding: 12px;
+  text-align: left;
+  border-bottom: 2px solid #edebe9;
+}
+
+.cell {
+  padding: 12px;
+  border-bottom: 1px solid #edebe9;
+  color: #323130;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.approverColumn {
+  width: 250px;
+}
+
+.row {
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: #faf9f8;
+  }
+
+  &:last-child .cell {
+    border-bottom: none;
+  }
+}
+
+.pendingText {
+  color: #6b7280;
+  font-style: italic;
+}

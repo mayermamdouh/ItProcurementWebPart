@@ -63,7 +63,7 @@ export interface IApprovalHistory {
   Id: number;
   StepOrder: number;
   Role: string;
-  Comment: string;
+  Comments: IComment[];
   Approver: string;
   ApproverId: number;
   Status: string;
@@ -121,7 +121,7 @@ export interface IApproverRow {
   role: string;
   approver?: IUserInfo;
   status?: string;
-  comment?: string;
+  comment?: IComment[];
 }
 
 export interface IRequestInfoDisplayProps {
@@ -212,19 +212,34 @@ export interface IUseRequestDetailsProps {
   requestId?: number;
 }
 
+export interface IComment {
+  action: string;
+  commentText: string;
+  actionDate: string;
+  fromApproverId?: number;
+  toApproverId?: number;
+  toApproverName?: string;
+}
+
+export interface IUpdateApproval {
+  historyId: number;
+  statusId: number;
+  statusTitle: string;
+  comment: string;
+  oldStatusId: number;
+  returnToId: number;
+  returnToName: string;
+  returnToStep: number;
+  returnToHistoryId: number;
+}
+
 export interface IUseApprovalActionProps {
   sp: any;
   context: any;
   requestPageUrl: string;
   request: IUserRequest;
   approvalHistory: IApprovalHistory[];
-  updateApprovel: {
-    historyId: number;
-    statusId: number;
-    statusTitle: string;
-    comment: string;
-    oldStatusId: number;
-  };
+  updateApproval: IUpdateApproval;
   setRefreshInbox?: React.Dispatch<React.SetStateAction<boolean>>;
   setOpenRequestDetails: React.Dispatch<React.SetStateAction<boolean>>;
 }

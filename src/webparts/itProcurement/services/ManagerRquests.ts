@@ -41,7 +41,7 @@ export const UserApprovelRequests = async (
       Title: item.Title,
       RequestTitle: item.Request?.Title ?? "",
       ActionDate: item.ActionDate,
-      Comments: item.Comments,
+      Comments: item.Comments ? JSON.parse(item.Comments) : [],
       Role: item.Role,
       Status: item.Status?.StatusCode ?? "",
       StatusTitle: item.Status?.Title ?? "",
@@ -58,103 +58,238 @@ export const UserApprovelRequests = async (
   }
 };
 
+const updateCurrentApproval = async (
+  approvalHistoryList: any,
+  updateApproval: any,
+) => {
+  await approvalHistoryList.items.getById(updateApproval.historyId).update({
+    StatusId: updateApproval.statusId,
+    Comments: JSON.stringify(updateApproval.comments),
+    ActionDate: new Date().toISOString(),
+  });
+};
+
+const handleRejected = async (
+  requestList: any,
+  context: any,
+  requestItemId: number,
+  requestStatusId: number | undefined,
+  requestPageUrl: string,
+) => {
+  await requestList.items.getById(requestItemId).update({
+    CurrentStep: null,
+    CurrentApproverId: null,
+    StatusId: requestStatusId,
+  });
+
+  const requestItem = await requestList.items
+    .getById(requestItemId)
+    .select("EmployeeEmail")();
+
+  await sendRequestResultEmail(
+    context,
+    requestItem.EmployeeEmail,
+    "Rejected",
+    requestItemId,
+    requestPageUrl,
+  );
+};
+
+const handleFinalApproval = async (
+  requestList: any,
+  context: any,
+  requestItemId: number,
+  requestStatusId: number | undefined,
+  requestPageUrl: string,
+) => {
+  await requestList.items.getById(requestItemId).update({
+    CurrentStep: null,
+    CurrentApproverId: null,
+    StatusId: requestStatusId,
+  });
+
+  const requestItem = await requestList.items
+    .getById(requestItemId)
+    .select("EmployeeEmail")();
+
+  await sendRequestResultEmail(
+    context,
+    requestItem.EmployeeEmail,
+    "Approved",
+    requestItemId,
+    requestPageUrl,
+  );
+};
+
+const handleReturned = async (
+  requestList: any,
+  approvalHistoryList: any,
+  sp: SPFI,
+  context: any,
+  requestItemId: number,
+  requestPageUrl: string,
+  updateApproval: any,
+  pendingApprovalHistoryStatusId?: number,
+) => {
+  await requestList.items.getById(requestItemId).update({
+    CurrentStep: updateApproval.returnToStep,
+    CurrentApproverId: updateApproval.returnToId,
+  });
+
+  await approvalHistoryList.items
+    .getById(updateApproval.returnToHistoryId)
+    .update({
+      StatusId: pendingApprovalHistoryStatusId,
+    });
+
+  const returnedUser = await sp.web.siteUsers.getById(
+    updateApproval.returnToId,
+  )();
+
+  await sendApprovalEmail(
+    context,
+    returnedUser.Email,
+    requestItemId,
+    requestPageUrl,
+  );
+};
+
+const handleNextApproval = async (
+  requestList: any,
+  approvalHistoryList: any,
+  sp: SPFI,
+  context: any,
+  requestItemId: number,
+  requestPageUrl: string,
+  updateApproval: any,
+  pendingApprovalHistoryStatusId?: number,
+) => {
+  const returnedApproval = await approvalHistoryList.items
+    .select(
+      "Id",
+      "StepOrder",
+      "Approver/Id",
+      "Approver/EMail",
+      "Status/StatusCode",
+    )
+    .expand("Approver", "Status")
+    .filter(
+      `RequestId eq ${requestItemId} and Status/StatusCode eq 'RETURNED'`,
+    )();
+
+  if (returnedApproval.length > 0) {
+    const returnedItem = returnedApproval[0];
+
+    await requestList.items.getById(requestItemId).update({
+      CurrentStep: returnedItem.StepOrder,
+      CurrentApproverId: returnedItem.Approver.Id,
+    });
+
+    await approvalHistoryList.items.getById(returnedItem.Id).update({
+      StatusId: pendingApprovalHistoryStatusId,
+    });
+
+    await sendApprovalEmail(
+      context,
+      returnedItem.Approver.EMail,
+      requestItemId,
+      requestPageUrl,
+    );
+
+    return;
+  }
+
+  const nextStep = updateApproval.CurrentStep + 1;
+
+  const nextApproval = await approvalHistoryList.items
+    .select("Id", "Approver/Id", "Approver/EMail")
+    .expand("Approver")
+    .filter(`RequestId eq ${requestItemId} and StepOrder eq ${nextStep}`)();
+
+  if (nextApproval.length === 0) {
+    return;
+  }
+
+  const nextApprovalItem = nextApproval[0];
+
+  await requestList.items.getById(requestItemId).update({
+    CurrentStep: nextStep,
+    CurrentApproverId: nextApprovalItem.Approver.Id,
+  });
+
+  await approvalHistoryList.items.getById(nextApprovalItem.Id).update({
+    StatusId: pendingApprovalHistoryStatusId,
+  });
+
+  await sendApprovalEmail(
+    context,
+    nextApprovalItem.Approver.EMail,
+    requestItemId,
+    requestPageUrl,
+  );
+};
+
 export const updateApprovelRequest = async (
   sp: SPFI,
-  updateApprovel: any,
+  updateApproval: any,
   context: any,
   requestPageUrl: string,
-  requestApprovedStatusId?: number,
+  requestStatusId?: number,
   ifLastApprovel?: boolean,
   isRejected?: boolean,
-  requestRejectedStatusId?: number,
-  pendingApprovalHistoryStatusId?: number | undefined,
+  pendingApprovalHistoryStatusId?: number,
+  isReturned?: boolean,
 ) => {
   try {
     // Update approval history
     const approvalHistoryList = sp.web.lists.getByTitle("ApprovalHistory");
     const requestList = sp.web.lists.getByTitle("ProcurementRequests");
-    const requestItemId = updateApprovel.requestId;
+    const requestItemId = updateApproval.requestId;
 
-    await approvalHistoryList.items.getById(updateApprovel.historyId).update({
-      StatusId: updateApprovel.statusId,
-      Comments: updateApprovel.comment,
-      ActionDate: new Date().toISOString(),
-    });
+    await updateCurrentApproval(approvalHistoryList, updateApproval);
+    switch (true) {
+      case isRejected:
+        return handleRejected(
+          requestList,
+          context,
+          requestItemId,
+          requestStatusId,
+          requestPageUrl,
+        );
 
-    if (isRejected) {
-      await requestList.items.getById(requestItemId).update({
-        CurrentStep: null,
-        CurrentApproverId: null,
-        StatusId: requestRejectedStatusId,
-      });
+      case ifLastApprovel:
+        return handleFinalApproval(
+          requestList,
+          context,
+          requestItemId,
+          requestStatusId,
+          requestPageUrl,
+        );
 
-      const requestItem = await requestList.items
-        .getById(requestItemId)
-        .select("EmployeeEmail")();
+      case isReturned:
+        return handleReturned(
+          requestList,
+          approvalHistoryList,
+          sp,
+          context,
+          requestItemId,
+          requestPageUrl,
+          updateApproval,
+          pendingApprovalHistoryStatusId,
+        );
 
-      await sendRequestResultEmail(
-        context,
-        requestItem.EmployeeEmail,
-        "Rejected",
-        requestItemId,
-        requestPageUrl,
-      );
-
-      return;
+      default:
+        return handleNextApproval(
+          requestList,
+          approvalHistoryList,
+          sp,
+          context,
+          requestItemId,
+          requestPageUrl,
+          updateApproval,
+          pendingApprovalHistoryStatusId,
+        );
     }
-
-    // Final Approval
-    if (ifLastApprovel) {
-      await requestList.items.getById(requestItemId).update({
-        CurrentStep: null,
-        CurrentApproverId: null,
-        StatusId: requestApprovedStatusId,
-      });
-
-      const requestItem = await requestList.items
-        .getById(requestItemId)
-        .select("EmployeeEmail")();
-
-      await sendRequestResultEmail(
-        context,
-        requestItem.EmployeeEmail,
-        "Approved",
-        requestItemId,
-        requestPageUrl,
-      );
-
-      return;
-    }
-
-    // Next Approver
-
-    const nextStep = updateApprovel.CurrentStep + 1;
-
-    await requestList.items.getById(requestItemId).update({
-      CurrentStep: updateApprovel.CurrentStep + 1,
-      CurrentApproverId: updateApprovel.nextApproverId,
-    });
-
-    const nextApproval = await approvalHistoryList.items.filter(
-      `RequestId eq ${requestItemId} and StepOrder eq ${nextStep}`,
-    )();
-
-    if (nextApproval.length > 0) {
-      await approvalHistoryList.items.getById(nextApproval[0].Id).update({
-        StatusId: pendingApprovalHistoryStatusId,
-      });
-    }
-
-    const nextApprover = await sp.web.siteUsers.getById(
-      updateApprovel.nextApproverId,
-    )();
-
-    await sendApprovalEmail(
-      context,
-      nextApprover.Email,
-      requestItemId,
-      requestPageUrl,
-    );
   } catch (err) {
     console.error("Error in update approval request:", err);
   }

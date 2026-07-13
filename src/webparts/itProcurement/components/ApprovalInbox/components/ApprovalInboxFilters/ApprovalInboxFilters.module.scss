@@ -1,0 +1,23 @@
+@import "~@fluentui/react/dist/sass/References.scss";
+
+.filterContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.filterRow {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.field {
+  flex: 1;
+}
+
+.resetButton {
+  flex: 1;
+  margin-top: 28px;
+}

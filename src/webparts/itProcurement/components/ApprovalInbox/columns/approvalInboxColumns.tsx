@@ -2,15 +2,12 @@ import * as React from "react";
 import { IColumn } from "@fluentui/react";
 import styles from "../../ItProcurement.module.scss";
 import { IApprovalRequest } from "../../../types/ManagerTypes";
-import {
-  IProcurementRequestsStatus,
-  IStatusMap,
-  IUserRequest,
-} from "../../../types/UserTypes";
+import { IApprovalHistory, IStatusMap, IUserRequest } from "../../../types/UserTypes";
 
 import { getStatusColumn } from "./statusColumn";
 import { getCommentColumn } from "./commentColumn";
 import { getActionsColumn } from "./actionsColumn";
+import { getReturnToColumn } from "./returnedColumn";
 
 interface IApprovalInboxColumnsProps {
   approvalStatuses: IStatusMap;
@@ -22,6 +19,7 @@ interface IApprovalInboxColumnsProps {
   handleCancel: () => void;
   handleApprovalAction: (request: IUserRequest) => void;
   isDisabled: boolean;
+  approvalHistoryMap:  Record<number, IApprovalHistory[]>;
 }
 
 export const getApprovalInboxColumns = ({
@@ -34,6 +32,7 @@ export const getApprovalInboxColumns = ({
   handleCancel,
   handleApprovalAction,
   isDisabled,
+  approvalHistoryMap,
 }: IApprovalInboxColumnsProps): IColumn[] => [
   {
     key: "Title",
@@ -112,6 +111,15 @@ export const getApprovalInboxColumns = ({
     editingRowId,
     updateApproval,
     setUpdateApproval,
+  }),
+
+  getReturnToColumn({
+    approvalStatuses,
+    requestsFromProcurement,
+    editingRowId,
+    updateApproval,
+    setUpdateApproval,
+    approvalHistoryMap,
   }),
 
   getCommentColumn({

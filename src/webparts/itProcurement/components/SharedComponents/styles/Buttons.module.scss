@@ -1,0 +1,17 @@
+@import "~@fluentui/react/dist/sass/References.scss";
+
+.button {
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.activeButton {
+  background-color: #0f766e;
+  color: white;
+}
+
+.disabledButton {
+  background-color: #d1d5db;
+  color: #9ca3af;
+  cursor: not-allowed;
+}

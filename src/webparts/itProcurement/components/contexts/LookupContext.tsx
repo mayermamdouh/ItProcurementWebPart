@@ -45,7 +45,6 @@ export const LookupProvider = ({ children }: { children: React.ReactNode }) => {
         console.error("Error in lookup context", e);
       }
     };
-
     loadData();
   }, [sp]);
 

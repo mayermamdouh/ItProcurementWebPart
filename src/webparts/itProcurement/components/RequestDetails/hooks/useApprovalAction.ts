@@ -9,7 +9,7 @@ export const useApprovalAction = ({
   requestPageUrl,
   request,
   approvalHistory,
-  updateApprovel,
+  updateApproval,
   setRefreshInbox,
   setOpenRequestDetails,
 }: IUseApprovalActionProps) => {
@@ -25,7 +25,7 @@ export const useApprovalAction = ({
         requestPageUrl,
         request,
         approvalHistory,
-        updateApproval: updateApprovel,
+        updateApproval,
         approvalStatuses,
         requestStatuses: procurementStatuses,
       });

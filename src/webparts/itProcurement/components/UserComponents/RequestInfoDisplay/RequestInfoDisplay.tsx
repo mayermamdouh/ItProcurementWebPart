@@ -1,8 +1,8 @@
 import React from "react";
-import styles from "./UserComponents.module.scss";
-import globalStyles from "../SharedComponents/ItProcurement.module.scss";
+import styles from "./RequestInfoDisplay.module.scss";
+import globalStyles from "../../SharedComponents/ItProcurement.module.scss";
 import { Icon } from "@fluentui/react/lib/Icon";
-import { IRequestInfoDisplayProps } from "../../types/UserTypes";
+import { IRequestInfoDisplayProps } from "../../../types/UserTypes";
 
 const RequestInfoDisplay = ({
   request,
