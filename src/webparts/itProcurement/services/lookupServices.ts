@@ -2,7 +2,6 @@ import { SPFI } from "@pnp/sp";
 import {
   IBusinessUnit,
   IProcurementRequestsStatus,
-  IStatusMap,
 } from "../types/UserTypes";
 
 export const getAllItems = async (sp: SPFI) => {
@@ -60,7 +59,7 @@ export const getBusinessUnitData = async (
 
 export const getProcurementRequestsStatus = async (
   sp: SPFI,
-): Promise<IStatusMap> => {
+): Promise<IProcurementRequestsStatus[]> => {
   try {
     const statuses = await sp.web.lists
       .getByTitle("ProcurementRequestsStatus")
@@ -72,26 +71,22 @@ export const getProcurementRequestsStatus = async (
         "TextColor",
       )();
 
-    return statuses.reduce<IStatusMap>((acc, item) => {
-      acc[item.StatusCode] = {
-        Id: item.Id,
-        Title: item.Title,
-        StatusCode: item.StatusCode,
-        BackgroundColor: item.BackgroundColor,
-        TextColor: item.TextColor,
-      };
-
-      return acc;
-    }, {});
+   return statuses.map((item) => ({
+     Id: item.Id,
+     Title: item.Title,
+     StatusCode: item.StatusCode,
+     BackgroundColor: item.BackgroundColor,
+     TextColor: item.TextColor,
+   }));
   } catch (e) {
     console.error("Error fetching procurement request statuses", e);
-    return {};
+    return [];
   }
 };
 
 export const getApprovelHistoryStatus = async (
   sp: SPFI,
-): Promise<IStatusMap> => {
+): Promise<IProcurementRequestsStatus[]> => {
   try {
     const statuses = await sp.web.lists
       .getByTitle("ApprovalHistoryStatus")
@@ -103,19 +98,15 @@ export const getApprovelHistoryStatus = async (
         "TextColor",
       )();
 
-    return statuses.reduce<IStatusMap>((acc, item) => {
-      acc[item.StatusCode] = {
-        Id: item.Id,
-        Title: item.Title,
-        StatusCode: item.StatusCode,
-        BackgroundColor: item.BackgroundColor,
-        TextColor: item.TextColor,
-      };
-
-      return acc;
-    }, {});
+       return statuses.map((item) => ({
+         Id: item.Id,
+         Title: item.Title,
+         StatusCode: item.StatusCode,
+         BackgroundColor: item.BackgroundColor,
+         TextColor: item.TextColor,
+       }));
   } catch (e) {
     console.error("Error fetching approval history statuses", e);
-    return {};
+    return [];
   }
 };

@@ -1,6 +1,7 @@
 @import "~@fluentui/react/dist/sass/References.scss";
+
 .dialogContent {
-  padding-right: 8px;
+  padding: 8px;
 }
 
 .emptyMessage {
@@ -10,23 +11,39 @@
 }
 
 .commentCard {
-  background: #ffffff;
+  background: #fff;
   border: 1px solid #edebe9;
   border-left: 4px solid #0f766e;
   border-radius: 8px;
   padding: 16px;
   margin-bottom: 16px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  min-width: 320px;
 }
 
 .commentHeader {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  gap: 12px;
   margin-bottom: 12px;
 }
 
+.commentInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.action {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f766e;
+}
+
 .returnedTo {
+  font-size: 13px;
   font-weight: 600;
   color: #323130;
 }
@@ -34,6 +51,8 @@
 .date {
   font-size: 12px;
   color: #605e5c;
+  white-space: nowrap;
+  margin-left: auto;
 }
 
 .commentText {

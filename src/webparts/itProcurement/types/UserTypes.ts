@@ -33,13 +33,12 @@ export interface IRequestDetails {
 export interface IUserRequest {
   Id: number;
   Title: string;
-  Status: string;
+  Status: number;
   RequestDate: string;
   SubmittedDate: string;
   Comment: string;
   TotalAmount: number;
-  BusinessUnit: string;
-  BusinessUnitId: number;
+  BusinessUnit: number;
   CurrentApprover: string;
   CurrentApproverId?: number;
   CurrentStep: number;
@@ -51,7 +50,7 @@ export interface IRequestItem {
   Quantity: number;
   UnitPrice: number;
   LineTotal: number;
-  Item: string;
+  ItemId: number;
 }
 
 export interface ISelectedItem extends IItem {
@@ -66,8 +65,7 @@ export interface IApprovalHistory {
   Comments: IComment[];
   Approver: string;
   ApproverId: number;
-  Status: string;
-  StatusId: number;
+  Status: number;
 }
 
 export interface IItem {
@@ -156,7 +154,7 @@ export interface ISaveDraftHandlerProps {
   selectedItems: ISelectedItem[];
   saveDraftData: ISaveDraftData;
   totalAmount: number;
-  procurementStatuses: IStatusMap;
+  procurementStatusesByCode: IStatusCodeMap;
   user: IUserInfo;
   setRefreshRequests: (value: boolean) => void;
   setActiveView: (view: string) => void;
@@ -169,9 +167,9 @@ export interface ISubmitRequestHandlerProps extends ISaveDraftHandlerProps {
   context: any;
   requestPageUrl: string;
 
-  approvalStatuses: IStatusMap;
+  approvalStatusesByCode: IStatusCodeMap;
 
-  businessUnits: any[];
+  businessUnitsMap: IBusinessUnitMap;
   businessUnit: IBusinessUnitApprovers;
 }
 
@@ -224,7 +222,7 @@ export interface IComment {
 export interface IUpdateApproval {
   historyId: number;
   statusId: number;
-  statusTitle: string;
+
   comment: string;
   oldStatusId: number;
   returnToId: number;
@@ -234,7 +232,7 @@ export interface IUpdateApproval {
 }
 
 export interface IUseApprovalActionProps {
-  sp: any;
+  sp: SPFI;
   context: any;
   requestPageUrl: string;
   request: IUserRequest;
@@ -244,6 +242,14 @@ export interface IUseApprovalActionProps {
   setOpenRequestDetails: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-export interface IStatusMap {
+export interface IStatusCodeMap {
   [key: string]: IProcurementRequestsStatus;
+}
+
+export interface IStatusIdMap {
+  [key: number]: IProcurementRequestsStatus;
+}
+
+export interface IBusinessUnitMap {
+  [key: number]: IBusinessUnit;
 }

@@ -139,29 +139,24 @@ export const UserApprovelRequests = async (
         "Role",
         "ActionDate",
         "Comments",
-        "Request/Id",
-        "Request/Title",
-        "Status/Id",
-        "Status/Title",
-        "Status/StatusCode",
+        "RequestId",
+        "Status",
         "Approver/Id",
         "Approver/Title",
       )
-      .expand("Request", "Status", "Approver")();
+      .expand("Approver")();
 
     const mappedData = requests.map((item: any) => ({
       Id: item.Id,
       Title: item.Title,
-      RequestTitle: item.Request?.Title ?? "",
+      RequestTitle: "",
       ActionDate: item.ActionDate,
       Comments: item.Comments ? JSON.parse(item.Comments) : [],
       Role: item.Role,
-      Status: item.Status?.StatusCode ?? "",
-      StatusTitle: item.Status?.Title ?? "",
+      Status: item.Status,
       StepOrder: item.StepOrder,
-      RequestId: item.Request?.Id,
+      RequestId: item.RequestId,
       ApprovelId: item.Approver?.Id,
-      StatusId: item.Status?.Id,
     }));
 
     return mappedData;
@@ -176,7 +171,7 @@ const updateCurrentApproval = async (
   updateApproval: any,
 ) => {
   await approvalHistoryList.items.getById(updateApproval.historyId).update({
-    StatusId: updateApproval.statusId,
+    Status: updateApproval.statusId,
     Comments: JSON.stringify(updateApproval.comments),
     ActionDate: new Date().toISOString(),
   });
@@ -192,7 +187,7 @@ const handleRejected = async (
   await requestList.items.getById(requestItemId).update({
     CurrentStep: null,
     CurrentApproverId: null,
-    StatusId: requestStatusId,
+    Status: requestStatusId,
   });
 
   const requestItem = await requestList.items
@@ -218,7 +213,7 @@ const handleFinalApproval = async (
   await requestList.items.getById(requestItemId).update({
     CurrentStep: null,
     CurrentApproverId: null,
-    StatusId: requestStatusId,
+    Status: requestStatusId,
   });
 
   const requestItem = await requestList.items
@@ -252,7 +247,7 @@ const handleReturned = async (
   await approvalHistoryList.items
     .getById(updateApproval.returnToHistoryId)
     .update({
-      StatusId: pendingApprovalHistoryStatusId,
+      Status: pendingApprovalHistoryStatusId,
     });
 
   const returnedUser = await sp.web.siteUsers.getById(
@@ -272,23 +267,17 @@ const handleReturned = async (
 const handleNextApproval = async (
   requestList: any,
   approvalHistoryList: any,
-  sp: SPFI,
   context: any,
   requestItemId: number,
   requestPageUrl: string,
   updateApproval: any,
   pendingApprovalHistoryStatusId?: number,
+  returnedStatusId?: number,
 ) => {
   const returnedApproval = await approvalHistoryList.items
-    .select(
-      "Id",
-      "StepOrder",
-      "Approver/Id",
-      "Approver/EMail",
-      "Status/StatusCode",
-    )
-    .expand("Approver", "Status")
-    .filter(`RequestId eq ${requestItemId} and Status/StatusCode eq 'RETURNED'`)
+    .select("Id", "StepOrder", "Approver/Id", "Approver/EMail", "Status")
+    .expand("Approver")
+    .filter(`RequestId eq ${requestItemId} and Status eq ${returnedStatusId}`)
     .orderBy("StepOrder", true)();
 
   if (returnedApproval.length > 0) {
@@ -300,7 +289,7 @@ const handleNextApproval = async (
     });
 
     await approvalHistoryList.items.getById(returnedItem.Id).update({
-      StatusId: pendingApprovalHistoryStatusId,
+      Status: pendingApprovalHistoryStatusId,
     });
     const message = `
   <p>A procurement request has been returned to you for another review.</p>
@@ -336,7 +325,7 @@ const handleNextApproval = async (
   });
 
   await approvalHistoryList.items.getById(nextApprovalItem.Id).update({
-    StatusId: pendingApprovalHistoryStatusId,
+    Status: pendingApprovalHistoryStatusId,
   });
   const message = `
   <p>A procurement request is waiting for your approval.</p>
@@ -356,6 +345,7 @@ export const updateApprovelRequest = async (
   updateApproval: any,
   context: any,
   requestPageUrl: string,
+  returnedStatusId?: number,
   requestStatusId?: number,
   ifLastApprovel?: boolean,
   isRejected?: boolean,
@@ -404,12 +394,12 @@ export const updateApprovelRequest = async (
         return handleNextApproval(
           requestList,
           approvalHistoryList,
-          sp,
           context,
           requestItemId,
           requestPageUrl,
           updateApproval,
           pendingApprovalHistoryStatusId,
+          returnedStatusId,
         );
     }
   } catch (err) {

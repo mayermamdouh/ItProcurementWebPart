@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
 import { IUserRequest } from "../../../../types/UserTypes";
+import { useLookupContext } from "../../../contexts/LookupContext";
 
 interface IUseRequestFilters {
   requests: IUserRequest[];
 }
 
 const useRequestFilters = ({ requests }: IUseRequestFilters) => {
+  const { procurementStatusesByCode } = useLookupContext();
   const [selectedStatus, setSelectedStatus] = useState<string>("All");
   const [searchTitle, setSearchTitle] = useState("");
   const [fromDate, setFromDate] = useState<Date | undefined>();
@@ -14,7 +16,8 @@ const useRequestFilters = ({ requests }: IUseRequestFilters) => {
   const filteredRequests = useMemo(() => {
     return requests.filter((request) => {
       const matchesStatus =
-        selectedStatus === "All" || request.Status === selectedStatus;
+        selectedStatus === "All" ||
+        request.Status === procurementStatusesByCode[selectedStatus]?.Id;
 
       const matchesTitle =
         searchTitle.trim() === "" ||

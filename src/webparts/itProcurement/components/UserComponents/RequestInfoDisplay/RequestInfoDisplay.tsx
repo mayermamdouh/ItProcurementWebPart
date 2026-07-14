@@ -1,14 +1,16 @@
-import React from "react";
+import React, { useContext } from "react";
 import styles from "./RequestInfoDisplay.module.scss";
 import globalStyles from "../../ItProcurement.module.scss";
 import { Icon } from "@fluentui/react/lib/Icon";
 import { IRequestInfoDisplayProps } from "../../../types/UserTypes";
+import { useLookupContext } from "../../contexts/LookupContext";
 
 const RequestInfoDisplay = ({
   request,
   approvalHistory,
   getStatusProperties,
 }: IRequestInfoDisplayProps) => {
+  const { businessUnitsMap } = useLookupContext();
   return (
     <>
       <div className={styles.ItemDetailsDiv}>Request Details</div>
@@ -35,7 +37,7 @@ const RequestInfoDisplay = ({
           <div className={styles.cardContent}>
             <span className={globalStyles.label}>Business Unit</span>
             <span className={globalStyles.value}>
-              {request?.BusinessUnit || "-"}
+              {businessUnitsMap[request?.BusinessUnit].Title || "-"}
             </span>
           </div>
         </div>

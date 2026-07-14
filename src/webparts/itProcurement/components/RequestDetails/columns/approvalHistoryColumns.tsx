@@ -3,7 +3,8 @@ import { Dropdown, IColumn, IconButton, TextField } from "@fluentui/react";
 import {
   IApprovalHistory,
   IComment,
-  IStatusMap,
+  IStatusCodeMap,
+  IStatusIdMap,
   IUpdateApproval,
 } from "../../../types/UserTypes";
 import globalStyles from "../../ItProcurement.module.scss";
@@ -11,7 +12,8 @@ import styles from "../RequestDetails.module.scss";
 
 interface Props {
   approvalHistory: any;
-  approvalStatuses: IStatusMap;
+  approvalStatuses: IStatusIdMap;
+  approvalStatusesByCode: IStatusCodeMap;
   requestFromProcurementData: any;
   requestFromArrovel: any;
   updateApproval: IUpdateApproval;
@@ -23,6 +25,7 @@ interface Props {
 export const getApprovalHistoryColumns = ({
   approvalHistory,
   approvalStatuses,
+  approvalStatusesByCode,
   requestFromProcurementData,
   requestFromArrovel,
   updateApproval,
@@ -63,6 +66,7 @@ export const getApprovalHistoryColumns = ({
 
     onRender: (item: IApprovalHistory) => {
       const status = approvalStatuses[item.Status];
+
       const ifFirstApprovel = requestFromProcurementData?.CurrentStep <= 1;
       const canEdit =
         requestFromProcurementData?.CurrentApproverId ===
@@ -75,25 +79,24 @@ export const getApprovalHistoryColumns = ({
             selectedKey={
               updateApproval.historyId === item.Id
                 ? updateApproval.statusId
-                : item.StatusId
+                : item.Status
             }
             onChange={(_, option) =>
               setUpdateApproval((prev: IUpdateApproval) => ({
                 ...prev,
                 statusId: Number(option?.key),
-                statusTitle: String(option?.text ?? ""),
                 historyId: item.Id,
-                oldStatusId: item.StatusId,
+                oldStatusId: item.Status,
               }))
             }
             options={Object.keys(approvalStatuses)
-              .map((key) => approvalStatuses[key])
+              .map((key) => approvalStatuses[Number(key)])
               .filter(
                 (s) =>
-                  s.StatusCode !== approvalStatuses.WAITING.StatusCode &&
-                  s.StatusCode !== approvalStatuses.PENDING.StatusCode &&
+                  s.Id !== approvalStatusesByCode.WAITING.Id &&
+                  s.Id !== approvalStatusesByCode.PENDING.Id &&
                   (!ifFirstApprovel ||
-                    s.StatusCode !== approvalStatuses.RETURNED.StatusCode),
+                    s.Id !== approvalStatusesByCode.RETURNED.Id),
               )
               .map((s) => ({
                 key: s.Id,
@@ -113,7 +116,7 @@ export const getApprovalHistoryColumns = ({
             fontWeight: 600,
           }}
         >
-          {item.Status}
+          {status.Title}
         </span>
       );
     },
@@ -131,7 +134,7 @@ export const getApprovalHistoryColumns = ({
         item.StepOrder === requestFromProcurementData?.CurrentStep;
       if (
         canEdit &&
-        updateApproval.statusTitle === approvalStatuses.RETURNED.Title
+        updateApproval.statusId === approvalStatusesByCode.RETURNED.Id
       ) {
         const previousApprovers = approvalHistory.filter(
           (approval: IApprovalHistory) => approval.StepOrder < item.StepOrder,

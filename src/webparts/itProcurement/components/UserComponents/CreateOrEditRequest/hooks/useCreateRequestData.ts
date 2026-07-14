@@ -18,11 +18,8 @@ const emptyUser: IUserInfo = {
 
 const useCreateRequestData = () => {
   const { sp, context } = useAppContext();
-  const {
-    procurementStatuses,
-    approvalStatuses,
-    businessUnits,
-  } = useLookupContext();
+  const { procurementStatuses, approvalStatuses, businessUnitsMap } =
+    useLookupContext();
 
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState<IItem[]>([]);
@@ -70,7 +67,7 @@ const useCreateRequestData = () => {
   return {
     loading,
     items,
-    businessUnits,
+    businessUnitsMap,
     procurementStatuses,
     approvalStatuses,
     businessUnit,

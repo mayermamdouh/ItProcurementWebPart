@@ -61,7 +61,7 @@ const createApprovalHistory = async (
         StepOrder: approver.StepOrder,
         Role: approver.Role,
         ApproverId: approver.ApproverId,
-        StatusId: approver.StatusId,
+        Status: approver.StatusId,
         ActionDate: new Date(),
       }),
     ),
@@ -80,19 +80,15 @@ export const saveAsDraft = async (
       .items.add({
         Title: saveDraftData.title,
         RequestDate: new Date(),
-        BusinessUnitId: saveDraftData.businessUnitId,
-
+        BusinessUnit: saveDraftData.businessUnitId,
         TotalAmount: saveDraftData.totalAmount,
-
         EmployeeName: user.displayName,
         EmployeeEmail: user.mail,
         JobTitle: user.jobTitle,
         Department: user.department,
         Phone: user.mobilePhone,
-
         Comments: saveDraftData.comment,
-        StatusId: saveDraftData.statusId,
-
+        Status: saveDraftData.statusId,
         CurrentStep: 0,
       });
 
@@ -102,10 +98,8 @@ export const saveAsDraft = async (
       selectedItems.map((item: any) =>
         sp.web.lists.getByTitle("RequestItems").items.add({
           Title: item.Title,
-
           RequestId: requestId,
           ItemId: item.Id,
-
           Quantity: item.Quantity,
           UnitPrice: item.UnitPrice,
           LineTotal: item.LineTotal,
@@ -126,6 +120,7 @@ export const submitRequest = async (
   context: any,
   requestPageUrl: string,
 ): Promise<void> => {
+
   try {
     const request = await sp.web.lists
       .getByTitle("ProcurementRequests")
@@ -135,7 +130,7 @@ export const submitRequest = async (
         RequestDate: new Date(),
         SubmittedDate: new Date(),
 
-        BusinessUnitId: saveDraftData.businessUnitId,
+        BusinessUnit: saveDraftData.businessUnitId,
 
         TotalAmount: saveDraftData.totalAmount,
 
@@ -145,10 +140,8 @@ export const submitRequest = async (
         Department: user.department,
         Phone: user.mobilePhone || user.businessPhones?.[0] || "",
         Comments: saveDraftData.comment,
-        StatusId: saveDraftData.statusId,
-
+        Status: saveDraftData.statusId,
         CurrentStep: 1,
-
         CurrentApproverId: businessUnits.DirectManager.Id,
       });
 
@@ -158,10 +151,8 @@ export const submitRequest = async (
       selectedItems.map((item: any) =>
         sp.web.lists.getByTitle("RequestItems").items.add({
           Title: item.Title,
-
           RequestId: requestId,
           ItemId: item.Id,
-
           Quantity: item.Quantity,
           UnitPrice: item.UnitPrice,
           LineTotal: item.LineTotal,
@@ -173,7 +164,7 @@ export const submitRequest = async (
       sp,
       requestId,
       saveDraftData.totalAmount,
-      saveDraftData.approvalStatuses,
+      saveDraftData.approvalStatusesByCode,
       businessUnits,
     );
     const message = `
@@ -205,7 +196,7 @@ export const updateDraft = async (
       .items.getById(requestId)
       .update({
         Title: saveDraftData.title,
-        BusinessUnitId: saveDraftData.businessUnitId,
+        BusinessUnit: saveDraftData.businessUnitId,
         TotalAmount: saveDraftData.totalAmount,
         Comments: saveDraftData.comment,
       });
@@ -299,10 +290,10 @@ export const submitDraft = async (
       .update({
         Title: saveDraftData.title,
         SubmittedDate: new Date(),
-        BusinessUnitId: saveDraftData.businessUnitId,
+        BusinessUnit: saveDraftData.businessUnitId,
         TotalAmount: saveDraftData.totalAmount,
         Comments: saveDraftData.comment,
-        StatusId: saveDraftData.statusId,
+        Status: saveDraftData.statusId,
         CurrentStep: 1,
         CurrentApproverId: businessUnits.DirectManager.Id,
       });
@@ -344,7 +335,7 @@ export const submitDraft = async (
       sp,
       requestId,
       saveDraftData.totalAmount,
-      saveDraftData.approvalStatuses,
+      saveDraftData.approvalStatusesByCode,
       businessUnits,
     );
     const message = `

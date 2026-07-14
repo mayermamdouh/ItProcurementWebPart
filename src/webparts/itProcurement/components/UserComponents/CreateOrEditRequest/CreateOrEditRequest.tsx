@@ -32,8 +32,11 @@ const CreateOrEditRequest = ({
   setChoosenItem,
 }: ICreateRequests) => {
   const { sp, context, requestPageUrl } = useAppContext();
-  const { procurementStatuses, approvalStatuses, businessUnits } =
-    useLookupContext();
+  const {
+    procurementStatusesByCode,
+    approvalStatusesByCode,
+    businessUnitsMap,
+  } = useLookupContext();
 
   const {
     selectedItems,
@@ -65,10 +68,16 @@ const CreateOrEditRequest = ({
   });
   const [loadingAction, setLoadingAction] = useState(false);
 
-  const businessUnitOptions: IDropdownOption[] = businessUnits.map((bu) => ({
+const businessUnitOptions: IDropdownOption[] = Object.keys(
+  businessUnitsMap,
+).map((key) => {
+  const bu = businessUnitsMap[Number(key)];
+
+  return {
     key: bu.Id,
     text: bu.Title,
-  }));
+  };
+});
 
   const handleSaveAsDraft = async () => {
     setLoadingAction(true);
@@ -85,7 +94,8 @@ const CreateOrEditRequest = ({
         selectedItems,
         saveDraftData,
         totalAmount,
-        procurementStatuses,
+        procurementStatusesByCode,
+
         user,
         setRefreshRequests,
         setActiveView,
@@ -115,9 +125,9 @@ const CreateOrEditRequest = ({
         selectedItems,
         saveDraftData,
         totalAmount,
-        procurementStatuses,
-        approvalStatuses,
-        businessUnits,
+        procurementStatusesByCode,
+        approvalStatusesByCode,
+        businessUnitsMap,
         businessUnit,
         user,
         setRefreshRequests,
@@ -134,9 +144,7 @@ const CreateOrEditRequest = ({
 
   const isFormValid = !isDisabled && selectedItems.length > 0;
 
-  const selectedBusinessUnit = businessUnits.find(
-    (bu) => bu.Id === saveDraftData.businessUnitId,
-  );
+  const selectedBusinessUnit = businessUnitsMap[saveDraftData.businessUnitId];
 
   const textFieldStyles: Partial<ITextFieldStyles> = {
     fieldGroup: {

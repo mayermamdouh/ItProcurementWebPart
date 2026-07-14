@@ -28,14 +28,13 @@ const RequestDetails = ({
   requestFromProcurementData,
 }: IRequestDetails) => {
   const { sp, context, requestPageUrl } = useAppContext();
-  const { procurementStatuses, approvalStatuses } = useLookupContext();
+  const { procurementStatuses, approvalStatuses, approvalStatusesByCode } = useLookupContext();
   const isApprovalPage = !!requestFromProcurementData && !!requestFromArrovel;
   const [selectedComments, setSelectedComments] = useState<IComment[]>([]);
   const [isCommentsDialogOpen, setIsCommentsDialogOpen] = useState(false);
   const [updateApproval, setUpdateApproval] = useState<IUpdateApproval>({
     historyId: 0,
     statusId: 0,
-    statusTitle: "",
     comment: "",
     oldStatusId: 0,
     returnToId: 0,
@@ -80,7 +79,7 @@ const RequestDetails = ({
           display: "inline-block",
         }}
       >
-        {request.Status}
+        {status.Title}
       </span>
     );
   };
@@ -90,6 +89,7 @@ const RequestDetails = ({
   const approvalColumns = getApprovalHistoryColumns({
     approvalHistory,
     approvalStatuses,
+    approvalStatusesByCode,
     requestFromProcurementData,
     requestFromArrovel,
     updateApproval,
@@ -97,25 +97,23 @@ const RequestDetails = ({
     setSelectedComments,
     setIsCommentsDialogOpen,
   });
+const isReject = updateApproval.statusId === approvalStatusesByCode.REJECTED.Id;
 
-  const isReject =
-    updateApproval?.statusTitle === approvalStatuses.REJECTED.Title;
-  const isReturned =
-    updateApproval?.statusTitle === approvalStatuses.RETURNED.Title;
+const isReturned =
+  updateApproval.statusId === approvalStatusesByCode.RETURNED.Id;
 
-  const isDisabled =
-    !updateApproval.historyId ||
-    !updateApproval.statusId ||
-    updateApproval.statusId === updateApproval.oldStatusId ||
-    updateApproval.statusTitle === approvalStatuses.WAITING.Title ||
-    (isReject && !updateApproval.comment.trim()) ||
-    (isReturned &&
-      (!updateApproval.comment.trim() || !updateApproval.returnToId));
-
+const isDisabled =
+  !updateApproval.historyId ||
+  !updateApproval.statusId ||
+  updateApproval.statusId === updateApproval.oldStatusId ||
+  updateApproval.statusId === approvalStatusesByCode.WAITING.Id ||
+  (isReject && !updateApproval.comment.trim()) ||
+  (isReturned &&
+    (!updateApproval.comment.trim() || !updateApproval.returnToId));
   return openRequestDetails ? (
     <>
       {" "}
-      {loading || saving ? (
+      {loading || saving  ? (
         <LoadingView />
       ) : (
         <div className={styles.requestDetails}>

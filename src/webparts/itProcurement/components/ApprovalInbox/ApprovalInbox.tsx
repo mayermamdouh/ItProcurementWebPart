@@ -17,12 +17,13 @@ import { useAppContext } from "../contexts/AppContext";
 import { getSingleRequest } from "../../services/requestQueries";
 import { useLookupContext } from "../contexts/LookupContext";
 import CommentsDialog from "../SharedComponents/components/CommentDialog/CommentsDialog";
+
 const ApprovalInbox = ({
   getRequestUserIdSendEmail,
   clearRequestId,
 }: IApprovelInbox) => {
   const { sp } = useAppContext();
-  const { approvalStatuses } = useLookupContext();
+  const { approvalStatuses, approvalStatusesByCode  } = useLookupContext();
   const [openRequestDetails, setOpenRequestDetails] = useState<boolean>(false);
   const [choosenItem, setChoosenItem] = useState<IApprovalRequest | null>(null);
   const [requestData, setRequestData] = useState<IUserRequest>();
@@ -72,6 +73,7 @@ const ApprovalInbox = ({
 
   const columns = getApprovalInboxColumns({
     approvalStatuses,
+    approvalStatusesByCode,
     requestsFromProcurement: requestsFromProcurement ?? [],
     editingRowId,
     updateApproval,
@@ -122,7 +124,7 @@ const ApprovalInbox = ({
 
   return (
     <>
-      {loading || saving ? (
+      {loading || saving  ? (
         <LoadingView />
       ) : noPermission ? (
         <>

@@ -12,33 +12,27 @@ export const getUsersRequests = async (sp: SPFI, userEmail: string) => {
         "SubmittedDate",
         "TotalAmount",
         "Comments",
-        "Status/Id",
-        "Status/Title",
-        "Status/StatusCode",
+        "Status",
         "CurrentApprover/Title",
         "CurrentStep",
-        "BusinessUnit/Title",
-        "BusinessUnit/Id",
+        "BusinessUnit",
       )
-      .expand("BusinessUnit", "CurrentApprover", "Status")
+      .expand("CurrentApprover")
       .filter(`EmployeeEmail eq '${userEmail}'`)();
 
     const mappedData = userRequests.map((item) => ({
       Id: item.Id,
       Title: item.Title,
-      Status: item.Status?.StatusCode ?? "",
-      StatusTitle: item.Status?.Title ?? "",
-      StatusId: item.Status?.Id,
+      Status: item.Status,
+
       Comment: item.Comments ?? "",
       RequestDate: item.RequestDate ? item.RequestDate.split("T")[0] : "",
       SubmittedDate: item.SubmittedDate ? item.SubmittedDate.split("T")[0] : "",
       TotalAmount: item.TotalAmount,
-      BusinessUnit: item.BusinessUnit?.Title ?? "",
-      BusinessUnitId: item.BusinessUnit?.Id,
+      BusinessUnit: item.BusinessUnit,
       CurrentApprover: item.CurrentApprover?.Title ?? "",
       CurrentStep: item.CurrentStep,
     }));
-
     return mappedData;
   } catch (e) {
     console.error("Error fetching user requests: ", e);
@@ -60,23 +54,18 @@ export const getSingleRequest = async (
         "SubmittedDate",
         "TotalAmount",
         "Comments",
-        "Status/Id",
-        "Status/Title",
-        "Status/StatusCode",
+        "Status",
         "CurrentApprover/Title",
         "CurrentApprover/Id",
         "CurrentStep",
-        "BusinessUnit/Title",
-        "BusinessUnit/Id",
+        "BusinessUnit",
       )
-      .expand("BusinessUnit", "CurrentApprover", "Status")();
+      .expand("CurrentApprover")();
 
     const mappedData = {
       Id: userRequests.Id,
       Title: userRequests.Title,
-      Status: userRequests.Status?.StatusCode ?? "",
-      StatusTitle: userRequests.Status?.Title ?? "",
-      StatusId: userRequests.Status?.Id,
+      Status: userRequests.Status,
       Comment: userRequests.Comments ?? "",
       RequestDate: userRequests.RequestDate
         ? userRequests.RequestDate.split("T")[0]
@@ -85,13 +74,11 @@ export const getSingleRequest = async (
         ? userRequests.SubmittedDate.split("T")[0]
         : "",
       TotalAmount: userRequests.TotalAmount,
-      BusinessUnit: userRequests.BusinessUnit?.Title ?? "",
-      BusinessUnitId: userRequests.BusinessUnit?.Id,
+      BusinessUnit: userRequests.BusinessUnit,
       CurrentApprover: userRequests.CurrentApprover?.Title ?? "",
       CurrentApproverId: userRequests.CurrentApprover?.Id,
       CurrentStep: userRequests.CurrentStep,
     };
-
     return mappedData;
   } catch (e) {
     console.error("Error in get single request:", e);
@@ -109,11 +96,9 @@ export const getUserRquestItems = async (sp: SPFI, requestId: number) => {
         "Quantity",
         "UnitPrice",
         "LineTotal",
-        "Item/Title",
-        "Item/Id",
+        "ItemId",
       )
-      .expand("Item")
-      .filter(`Request eq '${requestId}'`)();
+      .filter(`RequestId eq '${requestId}'`)();
 
     return items.map((item) => ({
       Id: item.Id,
@@ -121,8 +106,7 @@ export const getUserRquestItems = async (sp: SPFI, requestId: number) => {
       Quantity: item.Quantity,
       UnitPrice: item.UnitPrice,
       LineTotal: item.LineTotal,
-      Item: item.Item?.Title ?? "",
-      ItemId: item.Item?.Id,
+      ItemId: item.ItemId,
     }));
   } catch (e) {
     console.error("error fetch reequest items", e);
@@ -142,13 +126,11 @@ export const getUserRequestApprovalDetails = async (
         "StepOrder",
         "Role",
         "Comments",
-        "Status/Id",
-        "Status/Title",
-        "Status/StatusCode",
+        "Status",
         "Approver/Title",
         "Approver/Id",
       )
-      .expand("Status", "Approver")
+      .expand("Approver")
       .filter(`RequestId eq ${requestId}`)
       .orderBy("StepOrder")();
 
@@ -159,9 +141,7 @@ export const getUserRequestApprovalDetails = async (
       Comments: item.Comments ? JSON.parse(item.Comments) : [],
       Approver: item.Approver?.Title ?? "",
       ApproverId: item.Approver?.Id,
-      StatusTitle: item.Status?.Title,
-      Status: item.Status?.StatusCode,
-      StatusId: item.Status?.Id,
+      Status: item.Status,
     }));
   } catch (e) {
     console.error("Error in get user approval history: ", e);

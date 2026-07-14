@@ -1,7 +1,7 @@
 import { updateApprovelRequest } from "../../services/ManagerRquests";
 import {
   IApprovalHistory,
-  IStatusMap,
+  IStatusCodeMap,
   IUserRequest,
 } from "../../types/UserTypes";
 
@@ -12,8 +12,8 @@ interface Props {
   request: IUserRequest;
   approvalHistory: IApprovalHistory[];
   updateApproval: any;
-  approvalStatuses: IStatusMap;
-  requestStatuses: IStatusMap;
+  approvalStatusesByCode: IStatusCodeMap;
+  procurementStatusesByCode: IStatusCodeMap;
 }
 
 export const processApprovalAction = async ({
@@ -23,18 +23,18 @@ export const processApprovalAction = async ({
   request,
   approvalHistory,
   updateApproval,
-  approvalStatuses,
-  requestStatuses,
+  approvalStatusesByCode,
+  procurementStatusesByCode,
 }: Props) => {
   const isRejected =
-    updateApproval.statusTitle === approvalStatuses.REJECTED.Title;
+    updateApproval.statusId === approvalStatusesByCode.REJECTED.Id;
 
   const isReturned =
-    updateApproval.statusTitle === approvalStatuses.RETURNED.Title;
+    updateApproval.statusId === approvalStatusesByCode.RETURNED.Id;
 
-  const approvedRequestStatus = requestStatuses.APPROVED;
-  const rejectedRequestStatus = requestStatuses.REJECTED;
-  const pendingHistoryStatus = approvalStatuses.PENDING;
+  const approvedRequestStatus = procurementStatusesByCode.APPROVED;
+  const rejectedRequestStatus = procurementStatusesByCode.REJECTED;
+  const pendingHistoryStatus = approvalStatusesByCode.PENDING;
 
   const lastStepOrder =
     approvalHistory.length > 0
@@ -51,18 +51,29 @@ export const processApprovalAction = async ({
     approvalHistory.find((item) => item.Id === updateApproval.historyId)
       ?.Comments ?? [];
 
-  const newComment = {
-    action: updateApproval.statusTitle,
-    commentText: updateApproval.comment,
-    fromApproverId: isReturned ? request.CurrentApproverId : undefined,
-    toApproverId: isReturned ? updateApproval.returnToId : undefined,
-    toApproverName: isReturned ? updateApproval.returnToName : undefined,
-    actionDate: new Date().toISOString(),
-  };
+  const comments = [...currentComments];
+
+  if (updateApproval.comment.trim()) {
+    comments.push({
+      action:
+        approvalStatusesByCode[
+          Object.keys(approvalStatusesByCode).find(
+            (key) => approvalStatusesByCode[key].Id === updateApproval.statusId,
+          )!
+        ]?.Title ?? "",
+      commentText: updateApproval.comment.trim(),
+      ...(isReturned && {
+        fromApproverId: request.CurrentApproverId,
+        toApproverId: updateApproval.returnToId,
+        toApproverName: updateApproval.returnToName,
+      }),
+      actionDate: new Date().toISOString(),
+    });
+  }
 
   const payload = {
     ...updateApproval,
-    comments: [...currentComments, newComment],
+    comments,
     requestId: request.Id,
     CurrentStep: request.CurrentStep,
     nextApproverId: nextApprovalStep?.ApproverId,
@@ -73,6 +84,7 @@ export const processApprovalAction = async ({
   let isRejectedFlow = false;
   let historyStatusId: number | undefined;
   let isReturnedFlow = false;
+  const returnedStatusId = approvalStatusesByCode.RETURNED.Id;
 
   switch (true) {
     case isRejected:
@@ -95,11 +107,14 @@ export const processApprovalAction = async ({
       break;
   }
 
+
+
   return updateApprovelRequest(
     sp,
     payload,
     context,
     requestPageUrl,
+    returnedStatusId,
     requestStatusId,
     isCompleted,
     isRejectedFlow,

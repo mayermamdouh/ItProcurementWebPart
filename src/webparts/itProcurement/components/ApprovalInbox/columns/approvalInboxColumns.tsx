@@ -5,7 +5,8 @@ import { IApprovalRequest } from "../../../types/ManagerTypes";
 import {
   IApprovalHistory,
   IComment,
-  IStatusMap,
+  IStatusCodeMap,
+  IStatusIdMap,
   IUpdateApproval,
   IUserRequest,
 } from "../../../types/UserTypes";
@@ -16,7 +17,8 @@ import { getActionsColumn } from "./actionsColumn";
 import { getReturnToColumn } from "./returnedColumn";
 
 interface IApprovalInboxColumnsProps {
-  approvalStatuses: IStatusMap;
+  approvalStatuses: IStatusIdMap;
+  approvalStatusesByCode: IStatusCodeMap;
   requestsFromProcurement: IUserRequest[];
   editingRowId: number | null;
   updateApproval: IUpdateApproval;
@@ -32,6 +34,8 @@ interface IApprovalInboxColumnsProps {
 
 export const getApprovalInboxColumns = ({
   approvalStatuses,
+  approvalStatusesByCode,
+  
   requestsFromProcurement,
   editingRowId,
   updateApproval,
@@ -54,18 +58,7 @@ export const getApprovalInboxColumns = ({
       <div style={{ fontWeight: 600, color: "#323130" }}>{item.Title}</div>
     ),
   },
-  {
-    key: "RequestTitle",
-    name: "Request Title",
-    fieldName: "RequestTitle",
-    minWidth: 220,
-    headerClassName: styles.amountHeader,
-    onRender: (item: IApprovalRequest) => (
-      <div style={{ fontWeight: 500, color: "#201f1e" }}>
-        {item.RequestTitle}
-      </div>
-    ),
-  },
+
   {
     key: "ActionDate",
     name: "Action Date",
@@ -117,6 +110,7 @@ export const getApprovalInboxColumns = ({
 
   getStatusColumn({
     approvalStatuses,
+    approvalStatusesByCode,
     requestsFromProcurement,
     editingRowId,
     updateApproval,
@@ -125,6 +119,7 @@ export const getApprovalInboxColumns = ({
 
   getReturnToColumn({
     approvalStatuses,
+    approvalStatusesByCode,
     requestsFromProcurement,
     editingRowId,
     updateApproval,

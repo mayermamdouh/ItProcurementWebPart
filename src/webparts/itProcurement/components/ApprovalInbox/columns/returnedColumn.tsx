@@ -2,14 +2,16 @@ import * as React from "react";
 import { Dropdown, IColumn } from "@fluentui/react";
 import {
   IApprovalHistory,
-  IStatusMap,
+  IStatusCodeMap,
+  IStatusIdMap,
   IUpdateApproval,
   IUserRequest,
 } from "../../../types/UserTypes";
 import globalStyles from "../../ItProcurement.module.scss";
 
 interface IStatusColumnProps {
-  approvalStatuses: IStatusMap;
+  approvalStatuses: IStatusIdMap;
+  approvalStatusesByCode: IStatusCodeMap;
   requestsFromProcurement: IUserRequest[];
   editingRowId: number | null;
   updateApproval: any;
@@ -19,6 +21,7 @@ interface IStatusColumnProps {
 
 export const getReturnToColumn = ({
   approvalStatuses,
+  approvalStatusesByCode,
   requestsFromProcurement,
   editingRowId,
   updateApproval,
@@ -50,7 +53,7 @@ export const getReturnToColumn = ({
     if (
       canEdit &&
       isEditing &&
-      updateApproval.statusTitle === approvalStatuses.RETURNED.Title
+      updateApproval.statusId === approvalStatusesByCode.RETURNED.Id
     ) {
       return (
         <Dropdown

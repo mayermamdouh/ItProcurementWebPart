@@ -8,6 +8,7 @@ import {
 import { useAppContext } from "../../../contexts/AppContext";
 import { getUserRquestItems } from "../../../../services/requestQueries";
 import { getSingleItem } from "../../../../services/lookupServices";
+import { useLookupContext } from "../../../contexts/LookupContext";
 
 const useDraftRequest = ({
   choosenItem,
@@ -15,19 +16,24 @@ const useDraftRequest = ({
   setSelectedItems,
 }: IUseDraftRequestProps) => {
   const { sp } = useAppContext();
+  const { procurementStatusesByCode } = useLookupContext();
   const [loadingEdit, setLoadingEdit] = useState(false);
   const [draftedItems, setDraftedItems] = useState<IRequestItem[]>([]);
 
   useEffect(() => {
     const loadDraft = async () => {
-      if (!choosenItem || choosenItem.Status !== "DRAFT") return;
+      if (
+        !choosenItem ||
+        choosenItem.Status !== procurementStatusesByCode.DRAFT.Id
+      )
+        return;
 
       try {
         setLoadingEdit(true);
 
         setSaveDraftData({
           title: choosenItem.Title,
-          businessUnitId: choosenItem.BusinessUnitId,
+          businessUnitId: choosenItem.BusinessUnit,
           comment: choosenItem.Comment,
         });
 

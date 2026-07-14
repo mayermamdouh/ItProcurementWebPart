@@ -5,6 +5,8 @@ import {
   updateDraft,
 } from "../../../../services/requestCommands";
 import {
+  IBusinessUnit,
+  IBusinessUnitMap,
   ISaveDraftHandlerProps,
   ISubmitRequestHandlerProps,
   IUserInfo,
@@ -17,9 +19,9 @@ const mapUser = (user?: IUserInfo): IUserInfo => ({
 });
 
 const getSelectedBusinessUnit = (
-  businessUnits: any[],
+  businessUnitsMap: IBusinessUnitMap,
   businessUnitId: number,
-) => businessUnits.find((bu) => bu.Id === businessUnitId);
+): IBusinessUnit | undefined => businessUnitsMap[businessUnitId];
 
 export const saveDraftHandler = async ({
   sp,
@@ -28,14 +30,14 @@ export const saveDraftHandler = async ({
   selectedItems,
   saveDraftData,
   totalAmount,
-  procurementStatuses,
+  procurementStatusesByCode,
   user,
   setRefreshRequests,
   setActiveView,
   resetForm,
   resetSelectedItems,
 }: ISaveDraftHandlerProps) => {
-  const draftStatus = procurementStatuses["DRAFT"];
+  const draftStatus = procurementStatusesByCode.DRAFT;
 
   if (choosenItem) {
     await updateDraft(
@@ -74,9 +76,9 @@ export const submitRequestHandler = async ({
   selectedItems,
   saveDraftData,
   totalAmount,
-  procurementStatuses,
-  approvalStatuses,
-  businessUnits,
+  procurementStatusesByCode,
+  approvalStatusesByCode,
+  businessUnitsMap,
   businessUnit,
   user,
   setRefreshRequests,
@@ -84,10 +86,10 @@ export const submitRequestHandler = async ({
   resetForm,
   resetSelectedItems,
 }: ISubmitRequestHandlerProps) => {
-  const pendingStatus = procurementStatuses["PENDING"];
+  const pendingStatus = procurementStatusesByCode.PENDING;
 
   const selectedBU = getSelectedBusinessUnit(
-    businessUnits,
+    businessUnitsMap,
     saveDraftData.businessUnitId,
   );
 
@@ -107,7 +109,7 @@ export const submitRequestHandler = async ({
         ...saveDraftData,
         totalAmount,
         statusId: pendingStatus?.Id ?? 0,
-        approvalStatuses,
+        approvalStatusesByCode,
       },
       draftedItems,
       selectedItems,
@@ -122,7 +124,7 @@ export const submitRequestHandler = async ({
         ...saveDraftData,
         totalAmount,
         statusId: pendingStatus?.Id ?? 0,
-        approvalStatuses,
+        approvalStatusesByCode,
       },
       selectedItems,
       user,

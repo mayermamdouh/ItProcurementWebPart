@@ -1,13 +1,16 @@
 import * as React from "react";
 import { IColumn } from "@fluentui/react";
 import {
-  IProcurementRequestsStatus,
-  IStatusMap,
+  IBusinessUnitMap,
+  IStatusIdMap,
   IUserRequest,
 } from "../../../../types/UserTypes";
 import styles from "../../../ItProcurement.module.scss";
 
-export const getMyRequestsColumns = (statuses: IStatusMap): IColumn[] => {
+export const getMyRequestsColumns = (
+  statuses: IStatusIdMap,
+  businessUnitsMap: IBusinessUnitMap,
+): IColumn[] => {
   return [
     {
       key: "Title",
@@ -36,7 +39,7 @@ export const getMyRequestsColumns = (statuses: IStatusMap): IColumn[] => {
               display: "inline-block",
             }}
           >
-            {item.Status}
+            {status?.Title ?? "-"}
           </span>
         );
       },
@@ -82,8 +85,11 @@ export const getMyRequestsColumns = (statuses: IStatusMap): IColumn[] => {
       key: "BusinessUnit",
       name: "Business Unit",
       fieldName: "BusinessUnit",
-      minWidth: 100,
+      minWidth: 120,
       headerClassName: styles.amountHeader,
+      onRender(item) {
+        return businessUnitsMap[item.BusinessUnit]?.Title || "-";
+      },
     },
     {
       key: "BusinessUnitId",

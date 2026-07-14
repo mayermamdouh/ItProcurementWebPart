@@ -10,6 +10,7 @@ import RequestDetailsView from "./components/RequestDetailsView";
 import LoadingView from "../../SharedComponents/components/LoadingView";
 import EmptyView from "../../SharedComponents/components/EmptyView";
 import { detailsListStyles } from "../../SharedComponents/RequestsTable.styles";
+import { useLookupContext } from "../../contexts/LookupContext";
 
 const MyRequests = ({
   setActiveView,
@@ -23,6 +24,8 @@ const MyRequests = ({
   const { loading, requests, statuses } = useMyRequests({
     refreshRequests,
   });
+  const { procurementStatusesByCode, businessUnitsMap } =
+    useLookupContext();
 
   const {
     filteredRequests,
@@ -42,7 +45,7 @@ const MyRequests = ({
 
   const handleShowRequestDetails = (item: IUserRequest) => {
     setChoosenItem(item);
-    if (item.Status === "DRAFT") {
+    if (item.Status === procurementStatusesByCode.DRAFT.Id) {
       setActiveView("CreateRequest");
       setRefreshRequests(false);
     } else {
@@ -50,27 +53,32 @@ const MyRequests = ({
     }
   };
 
-  useEffect(() => {
-    if (!getRequestIdSendEmail || requests.length === 0) return;
+useEffect(() => {
+  
 
-    const request = requests.find((item) => item.Id === getRequestIdSendEmail);
+  if (!getRequestIdSendEmail || requests.length === 0) return;
 
-    if (request) {
-      handleShowRequestDetails(request);
+  const request = requests.find((item) => item.Id === getRequestIdSendEmail);
 
-      const url = new URL(window.location.href);
-      url.searchParams.delete("requestIdView");
-      window.history.replaceState({}, "", url.toString());
+  if (request) {
+    handleShowRequestDetails(request);
 
-      clearRequestId();
-    }
-  }, [getRequestIdSendEmail, requests]);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("requestIdView");
+    window.history.replaceState({}, "", url.toString());
 
-  const columns = useMemo(() => getMyRequestsColumns(statuses), [statuses]);
+    clearRequestId();
+  }
+}, [ getRequestIdSendEmail, requests]);
+
+  const columns = useMemo(
+    () => getMyRequestsColumns(statuses, businessUnitsMap),
+    [statuses, businessUnitsMap],
+  );
 
   return (
     <div>
-      {loading ? (
+      {loading  ? (
         <LoadingView />
       ) : requests.length > 0 ? (
         <>

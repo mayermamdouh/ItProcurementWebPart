@@ -27,7 +27,10 @@ export const useApprovalInboxAction = ({
   handleCancel,
 }: IProps) => {
   const { sp, context, requestPageUrl } = useAppContext();
-  const { approvalStatuses, procurementStatuses } = useLookupContext();
+  const {
+    approvalStatusesByCode,
+    procurementStatusesByCode,
+  } = useLookupContext();
 
   const [saving, setSaving] = useState(false);
 
@@ -44,8 +47,8 @@ export const useApprovalInboxAction = ({
         request,
         approvalHistory: history,
         updateApproval,
-        approvalStatuses,
-        requestStatuses: procurementStatuses,
+        approvalStatusesByCode,
+        procurementStatusesByCode,
       });
 
       await reloadInbox();

@@ -3,27 +3,13 @@ import styles from "../../ItProcurement.module.scss";
 
 export const getRequestItemsColumns = (): IColumn[] => [
   {
-    key: "Id",
-    name: "ID",
-    fieldName: "Id",
-    minWidth: 60,
-    headerClassName: styles.amountHeader,
-    isCollapsible: true,
-  },
-  {
     key: "Title",
     name: "Title",
     fieldName: "Title",
     minWidth: 150,
     headerClassName: styles.amountHeader,
   },
-  {
-    key: "Item",
-    name: "Item",
-    fieldName: "Item",
-    minWidth: 150,
-    headerClassName: styles.amountHeader,
-  },
+
   {
     key: "Quantity",
     name: "Quantity",

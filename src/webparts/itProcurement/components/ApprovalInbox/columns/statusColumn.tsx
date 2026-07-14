@@ -1,11 +1,17 @@
 import * as React from "react";
 import { Dropdown, IColumn } from "@fluentui/react";
-import { IStatusMap, IUserRequest } from "../../../types/UserTypes";
+import {
+  IStatusCodeMap,
+  IStatusIdMap,
+  IUserRequest,
+} from "../../../types/UserTypes";
 import { IApprovalRequest } from "../../../types/ManagerTypes";
 import globalStyles from "../../ItProcurement.module.scss";
 
 interface IStatusColumnProps {
-  approvalStatuses: IStatusMap;
+  approvalStatuses: IStatusIdMap;
+  approvalStatusesByCode: IStatusCodeMap;
+
   requestsFromProcurement: IUserRequest[];
   editingRowId: number | null;
   updateApproval: any;
@@ -14,6 +20,7 @@ interface IStatusColumnProps {
 
 export const getStatusColumn = ({
   approvalStatuses,
+  approvalStatusesByCode,
   requestsFromProcurement,
   editingRowId,
   updateApproval,
@@ -48,17 +55,16 @@ export const getStatusColumn = ({
             setUpdateApproval((prev: any) => ({
               ...prev,
               statusId: Number(option?.key),
-              statusTitle: String(option?.text ?? ""),
             }))
           }
           options={Object.keys(approvalStatuses)
-            .map((key) => approvalStatuses[key])
+            .map((key) => approvalStatuses[Number(key)])
             .filter(
-              (s) =>
-                s.StatusCode !== approvalStatuses.WAITING.StatusCode &&
-                s.StatusCode !== approvalStatuses.PENDING.StatusCode &&
+              (status) =>
+                status.Id !== approvalStatusesByCode.WAITING.Id &&
+                status.Id !== approvalStatusesByCode.PENDING.Id &&
                 (!ifFirstApprovel ||
-                  s.StatusCode !== approvalStatuses.RETURNED.StatusCode),
+                  status.Id !== approvalStatusesByCode.RETURNED.Id),
             )
             .map((status) => ({
               key: status.Id,
@@ -78,7 +84,7 @@ export const getStatusColumn = ({
           fontWeight: 600,
         }}
       >
-        {item.Status}
+        {status?.Title ?? "-"}
       </span>
     );
   },

@@ -5,11 +5,10 @@ import { useLookupContext } from "../../contexts/LookupContext";
 
 export const useApprovalEditing = () => {
   const [editingRowId, setEditingRowId] = useState<number | null>(null);
-  const { approvalStatuses } = useLookupContext();
+  const {  approvalStatusesByCode } = useLookupContext();
   const [updateApproval, setUpdateApproval] = useState<IUpdateApproval>({
     historyId: 0,
     statusId: 0,
-    statusTitle: "",
     comment: "",
     oldStatusId: 0,
     returnToId: 0,
@@ -23,10 +22,9 @@ export const useApprovalEditing = () => {
 
     setUpdateApproval({
       historyId: item.Id,
-      statusId: item.StatusId,
-      statusTitle: item.StatusTitle,
+      statusId: item.Status,
       comment: "",
-      oldStatusId: item.StatusId,
+      oldStatusId: item.Status,
       returnToId: 0,
       returnToName: "",
       returnToStep: 0,
@@ -40,7 +38,6 @@ export const useApprovalEditing = () => {
     setUpdateApproval({
       historyId: 0,
       statusId: 0,
-      statusTitle: "",
       comment: "",
       oldStatusId: 0,
       returnToId: 0,
@@ -49,24 +46,23 @@ export const useApprovalEditing = () => {
       returnToHistoryId: 0,
     });
   };
-
   const isDisabled = useMemo(() => {
     const isReject =
-      updateApproval.statusTitle === approvalStatuses.REJECTED.Title;
+      updateApproval.statusId === approvalStatusesByCode.REJECTED.Id;
 
     const isReturned =
-      updateApproval.statusTitle === approvalStatuses.RETURNED.Title;
+      updateApproval.statusId === approvalStatusesByCode.RETURNED.Id;
 
     return (
       !updateApproval.historyId ||
       !updateApproval.statusId ||
       updateApproval.statusId === updateApproval.oldStatusId ||
-      updateApproval.statusTitle === approvalStatuses.WAITING.Title ||
+      updateApproval.statusId === approvalStatusesByCode.WAITING.Id ||
       (isReject && !updateApproval.comment.trim()) ||
       (isReturned &&
         (!updateApproval.comment.trim() || !updateApproval.returnToId))
     );
-  }, [updateApproval, approvalStatuses]);
+  }, [updateApproval, approvalStatusesByCode]);
 
   return {
     editingRowId,

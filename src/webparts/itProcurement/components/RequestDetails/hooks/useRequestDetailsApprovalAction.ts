@@ -12,7 +12,10 @@ export const useRequestDetailsApprovalAction = ({
   setOpenRequestDetails,
 }: IUseApprovalActionProps) => {
   const { sp, context, requestPageUrl } = useAppContext();
-  const { procurementStatuses, approvalStatuses } = useLookupContext();
+  const {
+    procurementStatusesByCode,
+    approvalStatusesByCode,
+  } = useLookupContext();
   const [saving, setSaving] = useState(false);
 
   const handleApprovalAction = async () => {
@@ -25,8 +28,8 @@ export const useRequestDetailsApprovalAction = ({
         request,
         approvalHistory,
         updateApproval,
-        approvalStatuses,
-        requestStatuses: procurementStatuses,
+        approvalStatusesByCode,
+        procurementStatusesByCode,
       });
 
       setRefreshInbox?.((prev) => !prev);

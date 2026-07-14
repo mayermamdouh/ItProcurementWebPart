@@ -10,7 +10,8 @@ export const useApprovalFilters = (approvalRequests: IApprovalRequest[]) => {
   const filteredRequests = useMemo(() => {
     return approvalRequests.filter((request) => {
       const matchesStatus =
-        selectedStatus === "All" || request.StatusTitle === selectedStatus;
+        selectedStatus === "All" ||
+        approvalRequests[request.Status]?.Title === selectedStatus;
 
       const actionDate = request.ActionDate
         ? new Date(request.ActionDate)

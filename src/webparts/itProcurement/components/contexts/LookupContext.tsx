@@ -1,10 +1,11 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 
 import { useAppContext } from "./AppContext";
+import LoadingView from "../SharedComponents/components/LoadingView";
 import {
-  IBusinessUnit,
-  IProcurementRequestsStatus,
-  IStatusMap,
+  IBusinessUnitMap,
+  IStatusCodeMap,
+  IStatusIdMap,
 } from "../../types/UserTypes";
 import {
   getApprovelHistoryStatus,
@@ -13,23 +14,42 @@ import {
 } from "../../services/lookupServices";
 
 interface ILookupContext {
-  procurementStatuses: IStatusMap;
-  approvalStatuses: IStatusMap;
-  businessUnits: IBusinessUnit[];
+  procurementStatuses: IStatusIdMap;
+  procurementStatusesByCode: IStatusCodeMap;
+
+  approvalStatuses: IStatusIdMap;
+  approvalStatusesByCode: IStatusCodeMap;
+
+  businessUnitsMap: IBusinessUnitMap;
 }
 
 const LookupContext = createContext<ILookupContext | undefined>(undefined);
 
 export const LookupProvider = ({ children }: { children: React.ReactNode }) => {
   const { sp } = useAppContext();
-  const [procurementStatuses, setProcurementStatuses] = useState<IStatusMap>(
+
+  const [contextLoading, setContextLoading] = useState(true);
+
+  const [procurementStatuses, setProcurementStatuses] = useState<IStatusIdMap>(
     {},
   );
-  const [approvalStatuses, setApprovalStatuses] = useState<IStatusMap>({});
-  const [businessUnits, setBusinessUnits] = useState<IBusinessUnit[]>([]);
+
+  const [procurementStatusesByCode, setProcurementStatusesByCode] =
+    useState<IStatusCodeMap>({});
+
+  const [approvalStatuses, setApprovalStatuses] = useState<IStatusIdMap>({});
+
+  const [approvalStatusesByCode, setApprovalStatusesByCode] =
+    useState<IStatusCodeMap>({});
+
+  const [businessUnitsMap, setBusinessUnitsMap] = useState<IBusinessUnitMap>(
+    {},
+  );
 
   useEffect(() => {
     const loadData = async () => {
+      setContextLoading(true);
+
       try {
         const [requestStatusesData, approvalStatusesData, businessUnitsData] =
           await Promise.all([
@@ -38,22 +58,57 @@ export const LookupProvider = ({ children }: { children: React.ReactNode }) => {
             getBusinessUnitData(sp),
           ]);
 
-        setProcurementStatuses(requestStatusesData ?? {});
-        setApprovalStatuses(approvalStatusesData ?? {});
-        setBusinessUnits(businessUnitsData ?? []);
+        const procurementById: IStatusIdMap = {};
+        const procurementByCode: IStatusCodeMap = {};
+
+        requestStatusesData.forEach((status) => {
+          procurementById[status.Id] = status;
+          procurementByCode[status.StatusCode] = status;
+        });
+
+        setProcurementStatuses(procurementById);
+        setProcurementStatusesByCode(procurementByCode);
+
+        const approvalById: IStatusIdMap = {};
+        const approvalByCode: IStatusCodeMap = {};
+
+        approvalStatusesData.forEach((status) => {
+          approvalById[status.Id] = status;
+          approvalByCode[status.StatusCode] = status;
+        });
+
+        setApprovalStatuses(approvalById);
+        setApprovalStatusesByCode(approvalByCode);
+
+        const businessUnitMap: IBusinessUnitMap = {};
+
+        businessUnitsData.forEach((businessUnit) => {
+          businessUnitMap[businessUnit.Id] = businessUnit;
+        });
+
+        setBusinessUnitsMap(businessUnitMap);
       } catch (e) {
         console.error("Error in lookup context", e);
+      } finally {
+        setContextLoading(false);
       }
     };
+
     loadData();
   }, [sp]);
+
+  if (contextLoading) {
+    return <LoadingView />;
+  }
 
   return (
     <LookupContext.Provider
       value={{
         procurementStatuses,
+        procurementStatusesByCode,
         approvalStatuses,
-        businessUnits,
+        approvalStatusesByCode,
+        businessUnitsMap,
       }}
     >
       {children}
