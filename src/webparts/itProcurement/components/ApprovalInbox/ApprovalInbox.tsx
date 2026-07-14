@@ -23,7 +23,7 @@ const ApprovalInbox = ({
   clearRequestId,
 }: IApprovelInbox) => {
   const { sp } = useAppContext();
-  const { approvalStatuses, approvalStatusesByCode  } = useLookupContext();
+  const { approvalStatuses, approvalStatusesByCode } = useLookupContext();
   const [openRequestDetails, setOpenRequestDetails] = useState<boolean>(false);
   const [choosenItem, setChoosenItem] = useState<IApprovalRequest | null>(null);
   const [requestData, setRequestData] = useState<IUserRequest>();
@@ -48,7 +48,7 @@ const ApprovalInbox = ({
     setFromDate,
     toDate,
     setToDate,
-    statusOptions,
+    statusOptionsApprovalInbox,
     handleResetFilters,
   } = useApprovalFilters(approvelRequests);
 
@@ -124,7 +124,7 @@ const ApprovalInbox = ({
 
   return (
     <>
-      {loading || saving  ? (
+      {loading || saving ? (
         <LoadingView />
       ) : noPermission ? (
         <>
@@ -149,46 +149,45 @@ const ApprovalInbox = ({
       ) : (
         <div>
           {" "}
-          {!openRequestDetails ? (
-            approvelRequests.length > 0 ? (
-              filteredRequests.length > 0 ? (
-                <>
-                  <ApprovalInboxFilters
-                    selectedStatus={selectedStatus}
-                    setSelectedStatus={setSelectedStatus}
-                    fromDate={fromDate}
-                    setFromDate={setFromDate}
-                    toDate={toDate}
-                    setToDate={setToDate}
-                    statusOptions={statusOptions}
-                    handleResetFilters={handleResetFilters}
-                  />
+          {!openRequestDetails &&
+            (approvelRequests.length > 0 ? (
+              <>
+                <ApprovalInboxFilters
+                  selectedStatus={selectedStatus}
+                  setSelectedStatus={setSelectedStatus}
+                  fromDate={fromDate}
+                  setFromDate={setFromDate}
+                  toDate={toDate}
+                  setToDate={setToDate}
+                  statusOptions={statusOptionsApprovalInbox}
+                  handleResetFilters={handleResetFilters}
+                />
+
+                {filteredRequests.length > 0 ? (
                   <DetailsList
                     items={filteredRequests}
                     columns={columns}
                     selectionMode={SelectionMode.none}
-                    onItemInvoked={(item) => {
-                      handleShowRequestDetails(item);
-                    }}
+                    onItemInvoked={handleShowRequestDetails}
                     styles={detailsListStyles}
                   />
-                  <CommentsDialog
-                    isOpen={isCommentsDialogOpen}
-                    comments={selectedComments}
-                    onDismiss={() => setIsCommentsDialogOpen(false)}
-                  />
-                </>
-              ) : (
-                <div className={styles.emptyMessage}>
-                  No requests found for the selected criteria.
-                </div>
-              )
+                ) : (
+                  <div className={styles.emptyMessage}>
+                    No requests found for the selected criteria.
+                  </div>
+                )}
+
+                <CommentsDialog
+                  isOpen={isCommentsDialogOpen}
+                  comments={selectedComments}
+                  onDismiss={() => setIsCommentsDialogOpen(false)}
+                />
+              </>
             ) : (
               <p className={styles.emptyMessage}>
                 No approval requests found for you.
               </p>
-            )
-          ) : null}
+            ))}
           {choosenItem && openRequestDetails && (
             <>
               <RequestDetails

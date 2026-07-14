@@ -1,17 +1,19 @@
 import { useMemo, useState } from "react";
 import { IApprovalRequest } from "../../../types/ManagerTypes";
-import { statusOptions } from "../../SharedComponents/constants/MyRequestConstants";
+import { statusOptionsApprovalInbox } from "../../SharedComponents/constants/MyRequestConstants";
+import { useLookupContext } from "../../contexts/LookupContext";
 
 export const useApprovalFilters = (approvalRequests: IApprovalRequest[]) => {
   const [selectedStatus, setSelectedStatus] = useState<string>("All");
   const [fromDate, setFromDate] = useState<Date | undefined>();
   const [toDate, setToDate] = useState<Date | undefined>();
+  const { approvalStatusesByCode } = useLookupContext();
 
   const filteredRequests = useMemo(() => {
     return approvalRequests.filter((request) => {
       const matchesStatus =
         selectedStatus === "All" ||
-        approvalRequests[request.Status]?.Title === selectedStatus;
+        request.Status === approvalStatusesByCode[selectedStatus]?.Id;
 
       const actionDate = request.ActionDate
         ? new Date(request.ActionDate)
@@ -40,7 +42,7 @@ export const useApprovalFilters = (approvalRequests: IApprovalRequest[]) => {
     setFromDate,
     toDate,
     setToDate,
-    statusOptions,
+    statusOptionsApprovalInbox,
     handleResetFilters,
   };
 };

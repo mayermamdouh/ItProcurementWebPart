@@ -2,7 +2,7 @@ import { DetailsList, SelectionMode } from "@fluentui/react";
 import React, { useEffect, useMemo, useState } from "react";
 import { IMyRequests, IUserRequest } from "../../../types/UserTypes";
 import { getMyRequestsColumns } from "./columns/myRequestsColumns";
-import { statusOptions } from "../../SharedComponents/constants/MyRequestConstants";
+import { statusOptionsMyRequests } from "../../SharedComponents/constants/MyRequestConstants";
 import useMyRequests from "./hooks/useMyRequests";
 import useRequestFilters from "./hooks/useRequestFilters";
 import RequestFilters from "./components/RequestFilters/RequestFilters";
@@ -78,24 +78,24 @@ useEffect(() => {
 
   return (
     <div>
-      {loading  ? (
+      {loading ? (
         <LoadingView />
       ) : requests.length > 0 ? (
         <>
+          <RequestFilters
+            searchTitle={searchTitle}
+            setSearchTitle={setSearchTitle}
+            selectedStatus={selectedStatus}
+            setSelectedStatus={setSelectedStatus}
+            fromDate={fromDate}
+            setFromDate={setFromDate}
+            toDate={toDate}
+            setToDate={setToDate}
+            statusOptions={statusOptionsMyRequests}
+            onReset={handleResetFilters}
+          />
           {!openRequestDetails && (
             <>
-              <RequestFilters
-                searchTitle={searchTitle}
-                setSearchTitle={setSearchTitle}
-                selectedStatus={selectedStatus}
-                setSelectedStatus={setSelectedStatus}
-                fromDate={fromDate}
-                setFromDate={setFromDate}
-                toDate={toDate}
-                setToDate={setToDate}
-                statusOptions={statusOptions}
-                onReset={handleResetFilters}
-              />
               {requests.length > 0 && filteredRequests.length === 0 ? (
                 <EmptyView message="No requests found for the applied filters" />
               ) : (

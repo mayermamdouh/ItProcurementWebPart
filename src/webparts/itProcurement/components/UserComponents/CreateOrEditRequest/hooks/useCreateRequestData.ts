@@ -6,7 +6,7 @@ import {
 } from "../../../../types/UserTypes";
 
 import { useAppContext } from "../../../contexts/AppContext";
-import { getAllItems} from "../../../../services/lookupServices";
+import { getAllItems } from "../../../../services/lookupServices";
 import { getCurrentUserAndManagers } from "../../../../services/userServices";
 import { useLookupContext } from "../../../contexts/LookupContext";
 
@@ -38,10 +38,7 @@ const useCreateRequestData = () => {
     setLoading(true);
 
     try {
-      const [
-        itemsData,
-        currentUserData,
-      ] = await Promise.all([
+      const [itemsData, currentUserData] = await Promise.all([
         getAllItems(sp),
         getCurrentUserAndManagers(context, sp),
       ]);
