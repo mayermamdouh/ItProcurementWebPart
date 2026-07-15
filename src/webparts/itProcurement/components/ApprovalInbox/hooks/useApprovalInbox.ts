@@ -11,10 +11,12 @@ import {
   getSingleRequest,
   getUserRequestApprovalDetails,
 } from "../../../services/requestQueries";
+import { useError } from "../../contexts/ErrorContext";
 
 export const useApprovalInbox = () => {
   const { sp, userDisplayEmail } = useAppContext();
   const [loading, setLoading] = useState(true);
+  const { setError } = useError();
 
   const [refreshInbox, setRefreshInbox] = useState(false);
   const [approvalRequests, setApprovalRequests] = useState<IApprovalRequest[]>(
@@ -57,7 +59,7 @@ export const useApprovalInbox = () => {
     histories.forEach((item) => {
       historyMap[item.requestId] = item.history;
     });
-  
+
     setApprovalHistoryMap(historyMap);
   }, [sp, userDisplayEmail]);
 
@@ -67,6 +69,7 @@ export const useApprovalInbox = () => {
       await loadApprovalRequests();
     } catch (e) {
       console.error(e);
+      setError("Failed to load approval requests. Please try again.");
     } finally {
       setLoading(false);
     }

@@ -84,7 +84,6 @@ export interface IUserInfo {
 export interface IBusinessUnit {
   Id: number;
   Title: string;
-
   BUManager?: IUserInfo;
   BUFinance?: IUserInfo;
   FinanceManager?: IUserInfo;
@@ -93,7 +92,7 @@ export interface IBusinessUnit {
 
 export interface IBusinessUnitApprovers {
   DirectManager: IUserInfo;
-  SecondManager: IUserInfo;
+  SecondManager?: IUserInfo;
   BUManager: IUserInfo;
   BUFinance: IUserInfo;
   FinanceManager: IUserInfo;

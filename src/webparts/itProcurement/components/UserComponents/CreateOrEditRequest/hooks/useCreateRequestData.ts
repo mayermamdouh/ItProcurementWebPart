@@ -9,6 +9,7 @@ import { useAppContext } from "../../../contexts/AppContext";
 import { getAllItems } from "../../../../services/lookupServices";
 import { getCurrentUserAndManagers } from "../../../../services/userServices";
 import { useLookupContext } from "../../../contexts/LookupContext";
+import { useError } from "../../../contexts/ErrorContext";
 
 const emptyUser: IUserInfo = {
   Id: 0,
@@ -20,6 +21,7 @@ const useCreateRequestData = () => {
   const { sp, context } = useAppContext();
   const { procurementStatuses, approvalStatuses, businessUnitsMap } =
     useLookupContext();
+  const { setError } = useError();
 
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState<IItem[]>([]);
@@ -47,11 +49,12 @@ const useCreateRequestData = () => {
       setUser(currentUserData?.user ?? emptyUser);
       setBusinessUnit((prev) => ({
         ...prev,
-        DirectManager: currentUserData?.directManager ?? emptyUser,
-        SecondManager: currentUserData?.secondManager ?? emptyUser,
+        DirectManager: currentUserData.directManager,
+        SecondManager: currentUserData.secondManager,
       }));
     } catch (error) {
       console.error("Failed to load request data:", error);
+      setError("Failed to load request data. Please try again later.");
     } finally {
       setLoading(false);
     }

@@ -108,6 +108,7 @@ export const saveAsDraft = async (
     );
   } catch (error) {
     console.error(error);
+    throw error;
   }
 };
 
@@ -180,6 +181,7 @@ export const submitRequest = async (
     );
   } catch (error) {
     console.error(error);
+    throw error;
   }
 };
 
@@ -270,6 +272,7 @@ export const updateDraft = async (
     );
   } catch (error) {
     console.error(error);
+    throw error;
   }
 };
 
@@ -351,5 +354,6 @@ export const submitDraft = async (
     );
   } catch (error) {
     console.error(error);
+    throw error;
   }
 };

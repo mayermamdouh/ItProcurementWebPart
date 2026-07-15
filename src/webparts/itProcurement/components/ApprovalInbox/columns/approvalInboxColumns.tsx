@@ -50,7 +50,7 @@ export const getApprovalInboxColumns = ({
 }: IApprovalInboxColumnsProps): IColumn[] => [
   {
     key: "Title",
-    name: "Approver",
+    name: "Title",
     fieldName: "Title",
     minWidth: 180,
     headerClassName: styles.amountHeader,
@@ -58,7 +58,6 @@ export const getApprovalInboxColumns = ({
       <div style={{ fontWeight: 600, color: "#323130" }}>{item.Title}</div>
     ),
   },
-
   {
     key: "ActionDate",
     name: "Action Date",

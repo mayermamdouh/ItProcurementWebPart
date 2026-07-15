@@ -36,6 +36,7 @@ export const getUsersRequests = async (sp: SPFI, userEmail: string) => {
     return mappedData;
   } catch (e) {
     console.error("Error fetching user requests: ", e);
+    throw e;
   }
 };
 
@@ -110,6 +111,7 @@ export const getUserRquestItems = async (sp: SPFI, requestId: number) => {
     }));
   } catch (e) {
     console.error("error fetch reequest items", e);
+    throw e;
   }
 };
 
@@ -145,6 +147,6 @@ export const getUserRequestApprovalDetails = async (
     }));
   } catch (e) {
     console.error("Error in get user approval history: ", e);
-    return [];
+    throw e;
   }
 };

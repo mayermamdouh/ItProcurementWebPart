@@ -1,6 +1,7 @@
 import { SPFI } from "@pnp/sp";
 import { MSGraphClientV3 } from "@microsoft/sp-http";
 import { IApprovalRequest } from "../types/ManagerTypes";
+
 export const sendEmail = async (
   context: any,
   approverEmail: string,
@@ -121,6 +122,7 @@ export const getUserDataFromSharepoint = async (sp: SPFI, email: string) => {
     return user;
   } catch (err) {
     console.error("Error getting user from Graph:", err);
+    throw err;
   }
 };
 
@@ -404,5 +406,6 @@ export const updateApprovelRequest = async (
     }
   } catch (err) {
     console.error("Error in update approval request:", err);
+    throw err;
   }
 };

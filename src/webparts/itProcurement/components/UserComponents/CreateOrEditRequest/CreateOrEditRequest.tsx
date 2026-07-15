@@ -24,6 +24,7 @@ import useRequestForm from "./hooks/useRequestForm";
 import useSelectedItems from "./hooks/useSelectedItems";
 import { useAppContext } from "../../contexts/AppContext";
 import { useLookupContext } from "../../contexts/LookupContext";
+import { useError } from "../../contexts/ErrorContext";
 
 const CreateOrEditRequest = ({
   setActiveView,
@@ -60,7 +61,7 @@ const CreateOrEditRequest = ({
   } = useRequestForm();
 
   const { loading, items, businessUnit, user } = useCreateRequestData();
-
+  const { setError } = useError();
   const { loadingEdit, draftedItems } = useDraftRequest({
     choosenItem,
     setSaveDraftData,
@@ -68,16 +69,16 @@ const CreateOrEditRequest = ({
   });
   const [loadingAction, setLoadingAction] = useState(false);
 
-const businessUnitOptions: IDropdownOption[] = Object.keys(
-  businessUnitsMap,
-).map((key) => {
-  const bu = businessUnitsMap[Number(key)];
+  const businessUnitOptions: IDropdownOption[] = Object.keys(
+    businessUnitsMap,
+  ).map((key) => {
+    const bu = businessUnitsMap[Number(key)];
 
-  return {
-    key: bu.Id,
-    text: bu.Title,
-  };
-});
+    return {
+      key: bu.Id,
+      text: bu.Title,
+    };
+  });
 
   const handleSaveAsDraft = async () => {
     setLoadingAction(true);
@@ -104,6 +105,7 @@ const businessUnitOptions: IDropdownOption[] = Object.keys(
       });
     } catch (error) {
       console.error(error);
+      setError("Failed to save draft. Please try again.");
     } finally {
       setLoadingAction(false);
     }
@@ -137,6 +139,7 @@ const businessUnitOptions: IDropdownOption[] = Object.keys(
       });
     } catch (error) {
       console.error(error);
+      setError("Failed to submit the request. Please try again.");
     } finally {
       setLoadingAction(false);
     }

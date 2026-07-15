@@ -25,7 +25,7 @@ const CommentsDialog = ({
       modalProps={{
         isBlocking: false,
       }}
-      minWidth={700}
+      minWidth={500}
       maxWidth={900}
     >
       <div className={styles.dialogContent}>

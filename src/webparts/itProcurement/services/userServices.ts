@@ -12,6 +12,7 @@ export const getUserDataFromGraph = async (context: any) => {
     return user;
   } catch (err) {
     console.error("Error getting user from Graph:", err);
+    throw err;
   }
 };
 
@@ -55,7 +56,7 @@ export const getCurrentUserAndManagers = async (
         EMail: secondManager.mail,
       };
     } catch {
-      console.error("No second manager found");
+      console.info("No second manager found");
     }
 
     return {
@@ -65,19 +66,6 @@ export const getCurrentUserAndManagers = async (
     };
   } catch (error) {
     console.error("Error getting user from Graph:", error);
-
-    return {
-      user: null,
-      directManager: {
-        Id: 0,
-        Title: "",
-        EMail: "",
-      },
-      secondManager: {
-        Id: 0,
-        Title: "",
-        EMail: "",
-      },
-    };
+    throw error;
   }
 };

@@ -39,6 +39,7 @@ const MainPage = () => {
   return (
     <div className={styles.userPage}>
       <div className={styles.buttonsDiv}>
+        
         {activeView !== "CreateRequest" && (
           <PrimaryButton
             className={`${styleButton.button} ${

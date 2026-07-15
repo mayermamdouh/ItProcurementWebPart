@@ -10,17 +10,15 @@ import {
 } from "../../../services/requestQueries";
 
 import { useLookupContext } from "../../contexts/LookupContext";
+import { useError } from "../../contexts/ErrorContext";
 
 export const useRequestDetails = ({
   sp,
   request,
   requestId,
 }: IUseRequestDetailsProps) => {
-  const {
-    procurementStatuses,
-    approvalStatuses,
-  } = useLookupContext();
-
+  const { procurementStatuses, approvalStatuses } = useLookupContext();
+  const { setError } = useError();
   const [items, setItems] = useState<IRequestItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [approvalHistory, setApprovalHistory] = useState<IApprovalHistory[]>(
@@ -47,13 +45,10 @@ export const useRequestDetails = ({
     setLoading(true);
 
     try {
-      await Promise.all([
-        getRequestProducts(),
-        getRequestApprovalDetails(),
-     
-      ]);
+      await Promise.all([getRequestProducts(), getRequestApprovalDetails()]);
     } catch (error) {
       console.error("Error loading request details", error);
+      setError("Failed to load request details. Please try again.");
     } finally {
       setLoading(false);
     }

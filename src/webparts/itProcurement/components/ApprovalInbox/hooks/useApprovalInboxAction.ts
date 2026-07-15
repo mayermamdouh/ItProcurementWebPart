@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useLookupContext } from "../../contexts/LookupContext";
 import { useAppContext } from "../../contexts/AppContext";
-import { getUserRequestApprovalDetails } from "../../../services/requestQueries";
 import { processApprovalAction } from "../../helpers/approvalActionHelper";
 import {
   IApprovalHistory,

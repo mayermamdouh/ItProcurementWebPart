@@ -12,6 +12,7 @@ export const getAllItems = async (sp: SPFI) => {
     return items;
   } catch (e) {
     console.error("Error fetch items :", e);
+    throw e;
   }
 };
 
@@ -24,6 +25,7 @@ export const getSingleItem = async (sp: SPFI, itemId: number) => {
     return items;
   } catch (e) {
     console.error("Error fetch single item :", e);
+    throw e;
   }
 };
 export const getBusinessUnitData = async (
@@ -53,7 +55,7 @@ export const getBusinessUnitData = async (
     >();
   } catch (e) {
     console.error("Error fetching business units", e);
-    return [];
+    throw e;
   }
 };
 
@@ -80,7 +82,7 @@ export const getProcurementRequestsStatus = async (
    }));
   } catch (e) {
     console.error("Error fetching procurement request statuses", e);
-    return [];
+ throw e;
   }
 };
 
@@ -107,6 +109,6 @@ export const getApprovelHistoryStatus = async (
        }));
   } catch (e) {
     console.error("Error fetching approval history statuses", e);
-    return [];
+throw e;
   }
 };

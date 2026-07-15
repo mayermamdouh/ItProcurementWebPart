@@ -9,6 +9,7 @@ import { useAppContext } from "../../../contexts/AppContext";
 import { getUserRquestItems } from "../../../../services/requestQueries";
 import { getSingleItem } from "../../../../services/lookupServices";
 import { useLookupContext } from "../../../contexts/LookupContext";
+import { useError } from "../../../contexts/ErrorContext";
 
 const useDraftRequest = ({
   choosenItem,
@@ -16,6 +17,7 @@ const useDraftRequest = ({
   setSelectedItems,
 }: IUseDraftRequestProps) => {
   const { sp } = useAppContext();
+  const { setError } = useError();
   const { procurementStatusesByCode } = useLookupContext();
   const [loadingEdit, setLoadingEdit] = useState(false);
   const [draftedItems, setDraftedItems] = useState<IRequestItem[]>([]);
@@ -56,6 +58,7 @@ const useDraftRequest = ({
         setSelectedItems(fullItems as ISelectedItem[]);
       } catch (error) {
         console.error(error);
+        setError("Failed to load draft request. Please try again.");
       } finally {
         setLoadingEdit(false);
       }

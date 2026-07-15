@@ -17,6 +17,7 @@ import { useAppContext } from "../contexts/AppContext";
 import { getSingleRequest } from "../../services/requestQueries";
 import { useLookupContext } from "../contexts/LookupContext";
 import CommentsDialog from "../SharedComponents/components/CommentDialog/CommentsDialog";
+import { useError } from "../contexts/ErrorContext";
 
 const ApprovalInbox = ({
   getRequestUserIdSendEmail,
@@ -24,6 +25,7 @@ const ApprovalInbox = ({
 }: IApprovelInbox) => {
   const { sp } = useAppContext();
   const { approvalStatuses, approvalStatusesByCode } = useLookupContext();
+  const { setError } = useError();
   const [openRequestDetails, setOpenRequestDetails] = useState<boolean>(false);
   const [choosenItem, setChoosenItem] = useState<IApprovalRequest | null>(null);
   const [requestData, setRequestData] = useState<IUserRequest>();
@@ -88,10 +90,17 @@ const ApprovalInbox = ({
   });
 
   const handleShowRequestDetails = async (item: IApprovalRequest) => {
-    setChoosenItem(item);
-    const requestData = await getSingleRequest(sp, item.RequestId);
-    setRequestData(requestData);
-    setOpenRequestDetails(true);
+    try {
+      setChoosenItem(item);
+
+      const requestData = await getSingleRequest(sp, item.RequestId);
+
+      setRequestData(requestData);
+      setOpenRequestDetails(true);
+    } catch (error) {
+      console.error("Failed to load request details:", error);
+      setError("Failed to load request details. Please try again.");
+    }
   };
 
   useEffect(() => {
