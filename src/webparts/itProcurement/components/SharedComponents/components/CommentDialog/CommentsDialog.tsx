@@ -24,6 +24,7 @@ const CommentsDialog = ({
       }}
       modalProps={{
         isBlocking: false,
+        scrollableContentClassName: styles.scrollableContent,
       }}
       minWidth={500}
       maxWidth={900}

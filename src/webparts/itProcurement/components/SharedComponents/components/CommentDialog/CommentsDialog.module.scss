@@ -2,6 +2,7 @@
 
 .dialogContent {
   padding: 8px;
+  overflow: hidden;
 }
 
 .emptyMessage {
@@ -19,6 +20,12 @@
   margin-bottom: 16px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
   min-width: 320px;
+}
+
+.scrollableContent {
+  min-width: 500px;
+  max-height: 80vh;
+  overflow-y: auto;
 }
 
 .commentHeader {
@@ -61,4 +68,3 @@
   white-space: pre-wrap;
   word-break: break-word;
 }
-
