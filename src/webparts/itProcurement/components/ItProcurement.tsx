@@ -5,14 +5,14 @@ import MainPage from "../pages/MainPage";
 import { AppProvider } from "./contexts/AppContext";
 import { LookupProvider } from "./contexts/LookupContext";
 import { ErrorProvider } from "./contexts/ErrorContext";
-import GlobalErrorDialog from "./SharedComponents/components/ErrorDialog/ErrorDialog";
+import GlobalErrorBar from "./SharedComponents/components/ErrorMessageBar";
 
 const ItProcurement = (props: IItProcurementProps) => {
   return (
     <div className={styles.itProcurement}>
       <h1 className={styles.pageTitle}>IT Procurement</h1>
       <ErrorProvider>
-        <GlobalErrorDialog />
+        <GlobalErrorBar />
         <AppProvider
           sp={props.sp}
           context={props.context}

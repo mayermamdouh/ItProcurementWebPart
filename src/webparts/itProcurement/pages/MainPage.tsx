@@ -7,6 +7,7 @@ import CreateOrEditRequest from "../components/UserComponents/CreateOrEditReques
 import { PrimaryButton } from "office-ui-fabric-react";
 import ApprovalInbox from "../components/ApprovalInbox/ApprovalInbox";
 import { DefaultButton } from "@fluentui/react";
+import { useError } from "../components/contexts/ErrorContext";
 
 const MainPage = () => {
   const params = new URLSearchParams(window.location.search);
@@ -39,7 +40,6 @@ const MainPage = () => {
   return (
     <div className={styles.userPage}>
       <div className={styles.buttonsDiv}>
-        
         {activeView !== "CreateRequest" && (
           <PrimaryButton
             className={`${styleButton.button} ${
